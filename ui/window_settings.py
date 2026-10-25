@@ -5,6 +5,7 @@ class WindowSettings:
     window.geometry(f"{width}x{height}")
     window.title("PC Monitor")
     window.resizable(False, False)
+    # window.overrideredirect(True)
     
     screen_width = window.winfo_screenwidth()
     screen_height = window.winfo_screenheight()
