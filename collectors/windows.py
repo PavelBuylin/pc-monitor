@@ -5,3 +5,4 @@ def get_os():
   os_info = c.Win32_OperatingSystem()[0]
   
   return os_info.Caption.replace("Майкрософт", "Microsoft")
+

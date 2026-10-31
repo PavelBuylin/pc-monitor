@@ -1,16 +1,33 @@
 import customtkinter as CTk
 
-from ui.colors import FRAME_BG
-from collectors.cpu import get_cpu_name
+from ui.colors import FRAME_BG, DEFAULT_TEXT
+
+from collectors.cpu import get_cpu_name, get_cpu_usage
+from collectors.update_bar import update_bar
 
 class ProcessorFrame(CTk.CTkFrame):
   def __init__(self, master):
-    super().__init__(master, fg_color=FRAME_BG)
+    super().__init__(master, fg_color=FRAME_BG, corner_radius=10)
     
-    self.grid_columnconfigure(1, weight=1)
+    self.grid_columnconfigure(0, weight=1)
     
-    label = CTk.CTkLabel(self, text="CPU")
-    label.grid(row=0, column=0, padx=10, pady=10, sticky="w")
+    label = CTk.CTkLabel(self, text="CPU", text_color=DEFAULT_TEXT)
+    label.grid(row=0, column=0, padx=10, pady=(10, 3), sticky="w")
     
-    cpu_name = CTk.CTkLabel(self, text=get_cpu_name(), font=("Arial", 11))
-    cpu_name.grid(row=1, column=0, padx=10, pady=10, sticky="w")
+    self.label_percent = CTk.CTkLabel(self, text="0%", font=("Arial", 30, "bold"))
+    self.label_percent.grid(row=1, column=0, padx=10, pady=(0, 5), sticky="w")
+    
+    self.bar = CTk.CTkProgressBar(self, height=10, fg_color=("#d9d9d9", "#3d3d3d"))
+    self.bar.grid(row=2, column=0, padx=10, pady=(0, 2), sticky="ew")
+    
+    cpu_name = CTk.CTkLabel(self, text=get_cpu_name(), text_color=DEFAULT_TEXT, font=("Arial", 11))
+    cpu_name.grid(row=3, column=0, padx=10, pady=2, sticky="w")
+    
+    self.update_usage()
+    
+  def update_usage(self):
+    usage = get_cpu_usage()
+    self.label_percent.configure(text=f"{usage:.0f}%")
+    self.bar.set(usage / 100)
+    update_bar(self.bar, usage)
+    self.after(1000, self.update_usage)

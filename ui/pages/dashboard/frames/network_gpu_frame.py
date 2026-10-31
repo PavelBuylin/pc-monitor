@@ -1,0 +1,60 @@
+import customtkinter as CTk
+
+from ui.colors import FRAME_BG, DEFAULT_TEXT, TEXT
+
+from collectors.network import get_network_speed
+from collectors.gpu import get_gpu_info
+
+class NetworkGPUFrame(CTk.CTkFrame):
+  def __init__(self, master):
+    super().__init__(master, fg_color=FRAME_BG, corner_radius=10)
+    
+    font=("", 14)
+    font_val = ("", 14, "bold")
+    
+    self.columnconfigure(1, weight=1)
+    
+    label = CTk.CTkLabel(self, text="Network and GPU", text_color=DEFAULT_TEXT)
+    label.grid(row=0, column=0, padx=10, pady=(10, 3), sticky="w")
+    
+    # received
+    self.label_recv = CTk.CTkLabel(self, text="Received", text_color=TEXT, font=font)
+    self.label_recv.grid(row=1, column=0, padx=10, pady=(10, 3), sticky="w")
+    
+    self.label_recv_val = CTk.CTkLabel(self, text="", text_color=TEXT, font=font_val)
+    self.label_recv_val.grid(row=1, column=1, padx=10, pady=(10, 3), sticky="e")
+    
+    # sent
+    self.label_sent = CTk.CTkLabel(self, text="Sent", text_color=TEXT, font=font)
+    self.label_sent.grid(row=2, column=0, padx=10, pady=(10, 3), sticky="w")
+    
+    self.label_sent_val = CTk.CTkLabel(self, text="", text_color=TEXT, font=font_val)
+    self.label_sent_val.grid(row=2, column=1, padx=10, pady=(10, 3), sticky="e")
+    
+    # gpu
+    self.label_gpu = CTk.CTkLabel(self, text="GPU", text_color=TEXT, font=font)
+    self.label_gpu.grid(row=3, column=0, padx=10, pady=(10, 3), sticky="w")
+    
+    self.label_gpu_val = CTk.CTkLabel(self, text="", text_color=TEXT, font=font_val)
+    self.label_gpu_val.grid(row=3, column=1, padx=10, pady=(10, 3), sticky="e")
+    
+    # temperature
+    self.label_temp = CTk.CTkLabel(self, text="Temperature of GPU", text_color=TEXT, font=font)
+    self.label_temp.grid(row=4, column=0, padx=10, pady=(10, 3), sticky="w")
+    
+    self.label_temp_val = CTk.CTkLabel(self, text="", text_color=TEXT, font=font_val)
+    self.label_temp_val.grid(row=4, column=1, padx=10, pady=(10, 3), sticky="e")
+    
+    self.update_info()
+  
+  def update_info(self):
+    network = get_network_speed()
+    gpu = get_gpu_info()
+    
+    self.label_recv_val.configure(text=f"{network["recv"]:.1f} MB/s")
+    self.label_sent_val.configure(text=f"{network["sent"]:.1f} MB/s")
+    
+    self.label_gpu_val.configure(text=f"{gpu["load"]:.0f}%")
+    self.label_temp_val.configure(text=f"{gpu["temperature"]:.0f} °C")
+    
+    self.after(1000, self.update_info)
