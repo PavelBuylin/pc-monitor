@@ -3,7 +3,7 @@ from collections import deque
 from matplotlib.figure import Figure
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 
-from ui.colors import FRAME_BG, pick_color
+from ui.colors import FRAME_BG, GRID, DEFAULT_TEXT, pick_color
 
 from collectors.cpu import get_cpu_usage
 
@@ -15,9 +15,7 @@ class GraphFrame(CTk.CTkFrame):
     
     self.data = deque([0.0] * 60, maxlen=60)
     
-    #fix bg!!!
     bg = pick_color(FRAME_BG)
-    print(bg)
     
     self.fig = Figure(figsize=(5, 2), dpi=100, facecolor=bg)
     self.ax = self.fig.add_subplot(111)
@@ -42,3 +40,12 @@ class GraphFrame(CTk.CTkFrame):
     self.canvas.draw_idle()
     
     self.after(1000, self.update_graph)
+  
+  def update_color(self):
+    bg = pick_color(FRAME_BG)
+    self.fig.set_facecolor(bg)
+    self.ax.set_facecolor(bg)
+    self.ax.grid(axis="y", color=pick_color(GRID), linewidth=1)
+    self.ax.tick_params(colors=pick_color(DEFAULT_TEXT), labelsize=8)
+    self.canvas.get_tk_widget().configure(bg=bg)
+    self.canvas.draw_idle()

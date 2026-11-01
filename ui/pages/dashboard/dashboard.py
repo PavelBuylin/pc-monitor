@@ -35,8 +35,11 @@ class DashboardPage(CTk.CTkFrame):
     for i in range(3):
       self.grid_columnconfigure(i, weight=1, uniform="cards")
       
-    graph_frame = GraphFrame(self)
-    graph_frame.grid(row=2, column=0, sticky="nsew", columnspan=2, padx=5, pady=(10, 20))
+    self.graph_frame = GraphFrame(self)
+    self.graph_frame.grid(row=2, column=0, sticky="nsew", columnspan=2, padx=5, pady=(10, 20))
     
     network_gpu_frame = NetworkGPUFrame(self)
     network_gpu_frame.grid(row=2, column=2, sticky="nsew", padx=5, pady=(10, 20))
+  
+  def update_colors(self):
+    self.graph_frame.update_color()

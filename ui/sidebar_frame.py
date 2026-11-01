@@ -4,8 +4,9 @@ from ui.sidebar_button import SidebarButton
 from ui.colors import SIDEBAR_BG, TEXT, ACTIVE, HOVERING
 
 class SidebarFrame(CTk.CTkFrame):
-  def __init__(self, master, show_page):
+  def __init__(self, master, show_page, on_theme_change):
     super().__init__(master, width=240, fg_color=SIDEBAR_BG, corner_radius=0)
+    self.on_theme_change = on_theme_change
     self._deactivate_windows_window_header_manipulation = True
     self.grid_propagate(False)
     
@@ -23,7 +24,7 @@ class SidebarFrame(CTk.CTkFrame):
     self.settings_btn = SidebarButton(self, text="Settings", command=lambda: self.select_page ("Settings"))
     self.settings_btn.grid(row=3, column=0, padx=30, pady=(0, 10), sticky="ew")
     
-    self.appearance_mode_option_menu = CTk.CTkOptionMenu(master=self, values=["Dark", "Light", "System"], command=self.change_appearance_mode_event, text_color=TEXT, button_color=SIDEBAR_BG, button_hover_color=SIDEBAR_BG, fg_color=SIDEBAR_BG)
+    self.appearance_mode_option_menu = CTk.CTkOptionMenu(master=self, values=["Dark", "Light"], command=self.change_appearance_mode_event, text_color=TEXT, button_color=SIDEBAR_BG, button_hover_color=SIDEBAR_BG, fg_color=SIDEBAR_BG)
     self.grid_rowconfigure(4, weight=1)
     self.appearance_mode_option_menu.grid(row=5, column=0, pady=(0, 30))
     self.appearance_mode_option_menu.set("Theme: Dark")
@@ -31,6 +32,7 @@ class SidebarFrame(CTk.CTkFrame):
   def change_appearance_mode_event(self, new_appearance_mode):
     CTk.set_appearance_mode(new_appearance_mode)
     self.appearance_mode_option_menu.set(f"Theme: {new_appearance_mode}")
+    self.on_theme_change()
     
   def select_page(self, page_name):
     buttons = {

@@ -9,5 +9,7 @@ FRAME_BG = ("#e4e4e4", "#2b2b2b")
 TEXT = ("#1a1a1a", "white")
 DEFAULT_TEXT = ("#5c5c5c", "#a3a3a3")
 
+GRID = ("#d0d0d0", "#3d3d3d")
+
 def pick_color(color):
   return color[1] if CTk.get_appearance_mode() == "Dark" else color[0]

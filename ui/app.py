@@ -15,7 +15,7 @@ class App(CTk.CTk):
     
     WindowSettings(self)
     
-    self.sidebar = SidebarFrame(self, self.show_page)
+    self.sidebar = SidebarFrame(self, self.show_page, self.update_theme)
     self.sidebar.grid(row=0, column=0, sticky="ns")
     
     self.page_container = PageContainer(self)
@@ -37,3 +37,6 @@ class App(CTk.CTk):
   def show_page(self, page_name):
     frame = self.page_container.frames[page_name]
     frame.tkraise()
+  
+  def update_theme(self):
+    self.page_dashboard.update_colors()
