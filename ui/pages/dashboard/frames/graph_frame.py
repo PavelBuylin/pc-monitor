@@ -17,6 +17,9 @@ class GraphFrame(CTk.CTkFrame):
     
     bg = pick_color(FRAME_BG)
     
+    label = CTk.CTkLabel(self, text="CPU load, last minute", text_color=DEFAULT_TEXT, font=("", 14, "bold"))
+    label.pack(pady=(10, 0), anchor="center")
+    
     self.fig = Figure(figsize=(5, 2), dpi=100, facecolor=bg)
     self.ax = self.fig.add_subplot(111)
     self.ax.set_facecolor(bg)
@@ -29,7 +32,7 @@ class GraphFrame(CTk.CTkFrame):
     (self.line,) = self.ax.plot(self.data, color="#3b9ae1", linewidth=2.5)
     
     self.canvas = FigureCanvasTkAgg(self.fig, master=self)
-    self.canvas.get_tk_widget().pack(fill="both", expand=True, padx=10, pady=10)
+    self.canvas.get_tk_widget().pack(fill="both", expand=True, padx=10, pady=7)
     
     self.update_graph()
     
