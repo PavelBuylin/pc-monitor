@@ -1,4 +1,5 @@
 import customtkinter as CTk
+import threading
 
 from ui.colors import FRAME_BG, DEFAULT_TEXT
 
@@ -20,11 +21,24 @@ class ProcessorFrame(CTk.CTkFrame):
     self.bar = CTk.CTkProgressBar(self, height=10, fg_color=("#d9d9d9", "#3d3d3d"))
     self.bar.grid(row=2, column=0, padx=10, pady=(0, 2), sticky="ew")
     
-    cpu_name = CTk.CTkLabel(self, text=get_cpu_name(), text_color=DEFAULT_TEXT, font=("Arial", 11))
-    cpu_name.grid(row=3, column=0, padx=10, pady=2, sticky="w")
+    self.cpu_name = CTk.CTkLabel(self, text="Loading...", text_color=DEFAULT_TEXT, font=("Arial", 11))
+    self.cpu_name.grid(row=3, column=0, padx=10, pady=2, sticky="w")
     
+    self.start_thread()
     self.update_usage()
     
+  def start_thread(self):
+    thread = threading.Thread(target=self.set_cpu_name)
+    thread.daemon = True
+    thread.start()
+  
+  def set_cpu_name(self):
+    cpu_name = get_cpu_name()
+    self.after(0, self.display_data, cpu_name)
+  
+  def display_data(self, data):
+    self.cpu_name.configure(text=data)
+  
   def update_usage(self):
     usage = get_cpu_usage()
     self.label_percent.configure(text=f"{usage:.0f}%")

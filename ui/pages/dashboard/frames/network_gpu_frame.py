@@ -21,28 +21,28 @@ class NetworkGPUFrame(CTk.CTkFrame):
     self.label_recv = CTk.CTkLabel(self, text="Received", text_color=TEXT, font=font)
     self.label_recv.grid(row=1, column=0, padx=10, pady=(10, 3), sticky="w")
     
-    self.label_recv_val = CTk.CTkLabel(self, text="", text_color=TEXT, font=font_val)
+    self.label_recv_val = CTk.CTkLabel(self, text="", text_color=TEXT, font=font_val, width=150, anchor="e")
     self.label_recv_val.grid(row=1, column=1, padx=10, pady=(10, 3), sticky="e")
     
     # sent
     self.label_sent = CTk.CTkLabel(self, text="Sent", text_color=TEXT, font=font)
     self.label_sent.grid(row=2, column=0, padx=10, pady=(10, 3), sticky="w")
     
-    self.label_sent_val = CTk.CTkLabel(self, text="", text_color=TEXT, font=font_val)
+    self.label_sent_val = CTk.CTkLabel(self, text="", text_color=TEXT, font=font_val, width=150, anchor="e")
     self.label_sent_val.grid(row=2, column=1, padx=10, pady=(10, 3), sticky="e")
     
     # gpu
     self.label_gpu = CTk.CTkLabel(self, text="GPU", text_color=TEXT, font=font)
     self.label_gpu.grid(row=3, column=0, padx=10, pady=(10, 3), sticky="w")
     
-    self.label_gpu_val = CTk.CTkLabel(self, text="", text_color=TEXT, font=font_val)
+    self.label_gpu_val = CTk.CTkLabel(self, text="", text_color=TEXT, font=font_val, width=150, anchor="e")
     self.label_gpu_val.grid(row=3, column=1, padx=10, pady=(10, 3), sticky="e")
     
     # temperature
     self.label_temp = CTk.CTkLabel(self, text="Temperature of GPU", text_color=TEXT, font=font)
     self.label_temp.grid(row=4, column=0, padx=10, pady=(10, 3), sticky="w")
     
-    self.label_temp_val = CTk.CTkLabel(self, text="", text_color=TEXT, font=font_val)
+    self.label_temp_val = CTk.CTkLabel(self, text="", text_color=TEXT, font=font_val, width=150, anchor="e")
     self.label_temp_val.grid(row=4, column=1, padx=10, pady=(10, 3), sticky="e")
     
     self.update_info()
