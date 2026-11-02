@@ -24,17 +24,19 @@ class ProcessesPage(CTk.CTkFrame):
     filter_entry = FilterEntry(self)
     filter_entry.grid(row=1, column=0, padx=5, pady=5, sticky="ew")
     
+    self.selected_label = CTk.CTkLabel(self, text="Not selected",text_color=DEFAULT_TEXT, font=("Arial", 14))
+    self.selected_label.grid(row=3, column=0, padx=5, pady=30, sticky="w")
+    
     sort_option_menu = SortOptionMenu(self)
     sort_option_menu.grid(row=1, column=1, padx=5, pady=5, sticky="e")
+    
+    self.processes_frame = ProcessesFrame(self, self.selected_label, sort_option_menu)
+    self.processes_frame.grid(row=2, column=0, padx=5, pady=(10, 0), columnspan=3, sticky="nsew")
     
     update_button = UpdateButton(self)
     update_button.grid(row=1, column=2, padx=5, pady=5, sticky="e")
     
-    processes_frame = ProcessesFrame(self)
-    processes_frame.grid(row=2, column=0, padx=5, pady=(10, 0), columnspan=3, sticky="nsew")
-    
-    selected_label = CTk.CTkLabel(self, text="Selected: python.exe (PID 5312)",text_color=DEFAULT_TEXT, font=("Arial", 14))
-    selected_label.grid(row=3, column=0, padx=5, pady=30, sticky="w")
-    
+    filter_entry.bind("<KeyRelease>", lambda event: self.processes_frame.filter_data(event, filter_entry))
+        
     kill_process_button = TerminateProcessButton(self)
     kill_process_button.grid(row=3, column=2, padx=5, pady=5, sticky="e")

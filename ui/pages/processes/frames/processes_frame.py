@@ -6,8 +6,12 @@ from ui.colors import FRAME_BG
 from collectors.processes import get_processes
 
 class ProcessesFrame(CTk.CTkFrame):
-  def __init__(self, master):
+  def __init__(self, master, selected_label, sort_menu):
     super().__init__(master, fg_color=FRAME_BG, corner_radius=10)
+    
+    self.selected_label = selected_label
+    self.sort_menu = sort_menu
+    self.processes = []
     
     self.style = ttk.Style()
     self.style.theme_use("default")
@@ -34,7 +38,15 @@ class ProcessesFrame(CTk.CTkFrame):
       self.tree.heading(col, text=text)
     
     self.tree.bind("<Button-1>", lambda event: "break" if self.tree.identify_region(event.x, event.y) == "separator" else None)
+    self.tree.bind("<<TreeviewSelect>>", self.on_row_select)
     self.tree.pack(fill="both", expand=True, padx=10, pady=10)
+  
+  def on_row_select(self, event=None):
+    selected_items = self.tree.selection()
+    for item_id in selected_items:
+      item_data = self.tree.item(item_id)
+      values = item_data["values"]
+      self.selected_label.configure(text=f"Selected: {values[0]} (PID {values[1]})")
   
   def start_tread(self):
     thread = threading.Thread(target=self.set_processes)
@@ -42,9 +54,12 @@ class ProcessesFrame(CTk.CTkFrame):
     thread.start()
   
   def set_processes(self):
-    processes = get_processes()
+    self.processes = get_processes()
     
-    self.after(0, self.display_data, processes)
+    if self.sort_menu:
+      self.sort_menu.set_processes_data(self.processes)
+    
+    self.after(0, self.display_data, self.processes)
   
   def display_data(self, data):
     for row in self.tree.get_children():
@@ -52,3 +67,17 @@ class ProcessesFrame(CTk.CTkFrame):
     
     for process in data:
       self.tree.insert("", CTk.END, values=(process["name"], process["pid"], process["cpu"], process["ram"], process["status"]))
+  
+  def filter_data(self, event, filter_entry):
+    query = filter_entry.get().lower()
+    
+    if not query:
+      self.display_data(self.processes)
+      return
+    
+    filtered_data = [
+      process for process in self.processes 
+      if any(query in str(value).lower() for value in process.values())
+    ]
+    
+    self.display_data(filtered_data)
