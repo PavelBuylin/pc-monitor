@@ -29,10 +29,10 @@ class ProcessesFrame(CTk.CTkFrame):
     self.tree = ttk.Treeview(self, columns=columns, show="headings")
     
     self.tree.column("name", width=210, stretch=False)
-    self.tree.column("pid", width=80, stretch=False)
-    self.tree.column("cpu", width=335, stretch=False)
-    self.tree.column("ram", width=85, stretch=False)
-    self.tree.column("status", width=100, stretch=False)
+    self.tree.column("pid", width=80, stretch=False, anchor="center")
+    self.tree.column("cpu", width=313, stretch=False, anchor="center")
+    self.tree.column("ram", width=85, stretch=False, anchor="center")
+    self.tree.column("status", width=100, stretch=False, anchor="center")
     
     for col, text in [("name", "Name"), ("pid", "PID"), ("cpu", "CPU"), ("ram", "RAM"), ("status", "Status")]:
       self.tree.heading(col, text=text)

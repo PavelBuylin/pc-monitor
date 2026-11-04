@@ -1,7 +1,7 @@
 import customtkinter as CTk
 
 from ui.colors import TEXT, DEFAULT_TEXT
-from collectors.windows import get_os
+from collectors.get_os import get_os
 
 from ui.pages.dashboard.frames.cpu_frame import ProcessorFrame
 from ui.pages.dashboard.frames.ram_frame import RAMFrame
