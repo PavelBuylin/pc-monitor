@@ -7,6 +7,8 @@ from ui.pages.processes.frames.update_button import UpdateButton
 from ui.pages.processes.frames.terminate_process_button import TerminateProcessButton
 from ui.pages.processes.frames.processes_frame import ProcessesFrame
 
+from collectors.processes import get_processes
+
 class ProcessesPage(CTk.CTkFrame):
   def __init__(self, master):
     super().__init__(master, fg_color="transparent")
@@ -18,7 +20,7 @@ class ProcessesPage(CTk.CTkFrame):
     page_name = CTk.CTkLabel(self, text="Processes", text_color=TEXT, font=("Arial", 24, "bold"))
     page_name.grid(row=0, column=0, pady=30, sticky="w")
     
-    total_label = CTk.CTkLabel(self, text="Total: 214",text_color=DEFAULT_TEXT, font=("Arial", 14))
+    total_label = CTk.CTkLabel(self, text=f"Total: {len(get_processes())}",text_color=DEFAULT_TEXT, font=("Arial", 14))
     total_label.grid(row=0, column=1, padx=5, pady=30, sticky="e", columnspan=2)
     
     filter_entry = FilterEntry(self)
@@ -38,5 +40,5 @@ class ProcessesPage(CTk.CTkFrame):
     
     filter_entry.bind("<KeyRelease>", lambda event: self.processes_frame.filter_data(event, filter_entry))
         
-    kill_process_button = TerminateProcessButton(self)
-    kill_process_button.grid(row=3, column=2, padx=5, pady=5, sticky="e")
+    terminate_process_button = TerminateProcessButton(self, processes_frame=self.processes_frame)
+    terminate_process_button.grid(row=3, column=2, padx=5, pady=5, sticky="e")

@@ -8,8 +8,10 @@ from collectors.processes import get_processes
 class ProcessesFrame(CTk.CTkFrame):
   def __init__(self, master, selected_label, sort_menu):
     super().__init__(master, fg_color=FRAME_BG, corner_radius=10)
+    self.selected_pid = None
     
     self.selected_label = selected_label
+
     self.sort_menu = sort_menu
     self.processes = []
     
@@ -47,6 +49,7 @@ class ProcessesFrame(CTk.CTkFrame):
       item_data = self.tree.item(item_id)
       values = item_data["values"]
       self.selected_label.configure(text=f"Selected: {values[0]} (PID {values[1]})")
+      self.selected_pid = values[1]
   
   def start_tread(self):
     thread = threading.Thread(target=self.set_processes)
@@ -66,7 +69,11 @@ class ProcessesFrame(CTk.CTkFrame):
       self.tree.delete(row)
     
     for process in data:
-      self.tree.insert("", CTk.END, values=(process["name"], process["pid"], process["cpu"], process["ram"], process["status"]))
+      self.tree.insert("", CTk.END, values=(process["name"], process["pid"], self.cpu_bar(process["cpu"]), f"{process["ram"]} MB", process["status"]))
+  
+  def cpu_bar(self, percent, width=20):
+    filled = round(percent / 100 * width)
+    return "█" * filled + "░" * (width - filled) + f" {percent:.0f}%"
   
   def filter_data(self, event, filter_entry):
     query = filter_entry.get().lower()

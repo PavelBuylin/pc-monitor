@@ -18,8 +18,8 @@ def get_processes():
       processes.append({
         "name": proc.info["name"],
         "pid": proc.info["pid"],
-        "cpu": f"{round(proc.info["cpu_percent"] / psutil.cpu_count())}%",
-        "ram": proc.info["memory_info"].rss / (1024 ** 2),
+        "cpu": round(proc.info["cpu_percent"] / psutil.cpu_count()),
+        "ram": round(proc.info["memory_info"].rss / (1024 ** 2), 2),
         "status": proc.info["status"],
       })
 
