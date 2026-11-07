@@ -1,18 +1,29 @@
 import psutil
 
 for proc in psutil.process_iter():
-  proc.cpu_percent(interval=None)
+  try:
+      proc.cpu_percent(interval=None)
+  except (psutil.NoSuchProcess, psutil.AccessDenied):
+      continue
       
 def get_processes():
   processes = []
 
   for proc in psutil.process_iter(['name', 'pid', 'cpu_percent', 'status', 'memory_info']):
-    processes.append({
-      "name": proc.info["name"],
-			"pid": proc.info["pid"],
-      "cpu": f"{round(proc.info["cpu_percent"] / psutil.cpu_count())}%",
-      "ram": proc.info["memory_info"].rss / (1024 ** 2),
-      "status": proc.info["status"],
-		})
+    try:
+      if proc.pid == 0:
+        continue
+      if proc.info['cpu_percent'] is None or proc.info['memory_info'] is None:
+        continue
+      processes.append({
+        "name": proc.info["name"],
+        "pid": proc.info["pid"],
+        "cpu": round(proc.info["cpu_percent"] / psutil.cpu_count()),
+        "ram": round(proc.info["memory_info"].rss / (1024 ** 2), 2),
+        "status": proc.info["status"],
+      })
+
+    except (psutil.NoSuchProcess, psutil.AccessDenied, psutil.ZombieProcess):
+      continue
 
   return processes

@@ -1,13 +1,15 @@
 import customtkinter as CTk
 
 from ui.colors import TEXT, DEFAULT_TEXT
-from collectors.windows import get_os
+from collectors.get_os import get_os
 
 from ui.pages.dashboard.frames.cpu_frame import ProcessorFrame
 from ui.pages.dashboard.frames.ram_frame import RAMFrame
 from ui.pages.dashboard.frames.storage_frame import StorageFrame
 from ui.pages.dashboard.frames.graph_frame import GraphFrame
 from ui.pages.dashboard.frames.network_gpu_frame import NetworkGPUFrame
+from ui.pages.dashboard.frames.disk_frame import DiskFrame
+from ui.pages.dashboard.frames.top_processes import TopProcesses
 
 class DashboardPage(CTk.CTkFrame):
   def __init__(self, master):
@@ -36,10 +38,16 @@ class DashboardPage(CTk.CTkFrame):
       self.grid_columnconfigure(i, weight=1, uniform="cards")
       
     self.graph_frame = GraphFrame(self)
-    self.graph_frame.grid(row=2, column=0, sticky="nsew", columnspan=2, padx=5, pady=(10, 20))
+    self.graph_frame.grid(row=2, column=0, sticky="nsew", columnspan=2, rowspan=3, padx=5, pady=(10, 20))
     
     network_gpu_frame = NetworkGPUFrame(self)
-    network_gpu_frame.grid(row=2, column=2, sticky="nsew", padx=5, pady=(10, 20))
+    network_gpu_frame.grid(row=2, column=2, sticky="nsew", padx=5, pady=(10, 5))
+
+    disk_frame = DiskFrame(self)
+    disk_frame.grid(row=3, column=2, sticky="nsew", padx=5, pady=(5, 5))
+
+    top_processes = TopProcesses(self)
+    top_processes.grid(row=4, column=2, sticky="nsew", padx=5, pady=(5, 20))
   
   def update_colors(self):
     self.graph_frame.update_color()
