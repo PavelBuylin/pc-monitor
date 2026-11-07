@@ -32,7 +32,7 @@ class App(CTk.CTk):
     self.grid_rowconfigure(0, weight=1)
     self.grid_columnconfigure(1, weight=1)
     
-    self.sidebar.select_page("Dashboard")
+    self.sidebar.select_page("Processes")
   
   def show_page(self, page_name):
     frame = self.page_container.frames[page_name]

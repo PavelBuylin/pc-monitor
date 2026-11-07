@@ -1,19 +1,22 @@
 import customtkinter as CTk
 from tkinter import ttk
 import threading
+from operator import itemgetter
 
 from ui.colors import FRAME_BG
+
 from collectors.processes import get_processes
 
 class ProcessesFrame(CTk.CTkFrame):
-  def __init__(self, master, selected_label, sort_menu):
+  def __init__(self, master, selected_label):
     super().__init__(master, fg_color=FRAME_BG, corner_radius=10)
     self.selected_pid = None
     
     self.selected_label = selected_label
 
-    self.sort_menu = sort_menu
     self.processes = []
+    self.sort_by = "cpu"
+    self.query = ""
     
     self.style = ttk.Style()
     self.style.theme_use("default")
@@ -58,11 +61,8 @@ class ProcessesFrame(CTk.CTkFrame):
   
   def set_processes(self):
     self.processes = get_processes()
-    
-    if self.sort_menu:
-      self.sort_menu.set_processes_data(self.processes)
-    
-    self.after(0, self.display_data, self.processes)
+    self.sort_processes()
+    self.after(0, self.refresh_view)
   
   def display_data(self, data):
     for row in self.tree.get_children():
@@ -76,15 +76,21 @@ class ProcessesFrame(CTk.CTkFrame):
     return "█" * filled + "░" * (width - filled) + f" {percent:.0f}%"
   
   def filter_data(self, event, filter_entry):
-    query = filter_entry.get().lower()
-    
-    if not query:
-      self.display_data(self.processes)
-      return
-    
-    filtered_data = [
-      process for process in self.processes 
-      if any(query in str(value).lower() for value in process.values())
-    ]
-    
-    self.display_data(filtered_data)
+    self.query = filter_entry.get().lower()
+    self.refresh_view()
+
+  def refresh_view(self):
+    if self.query:
+      data = [p for p in self.processes
+              if any(self.query in str(v).lower() for v in p.values())]
+    else:
+      data = self.processes
+    self.display_data(data)
+
+  def change_sort(self, option):
+    self.sort_by = option.lower()
+    self.sort_processes()
+    self.refresh_view()
+
+  def sort_processes(self):
+    self.processes.sort(key=itemgetter(f"{self.sort_by}".lower()), reverse=True)
