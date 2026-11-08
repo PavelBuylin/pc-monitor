@@ -3,7 +3,7 @@ from tkinter import ttk
 import threading
 from operator import itemgetter
 
-from ui.colors import FRAME_BG
+from ui.colors import FRAME_BG, TABLE_TEXT, TABLE_HEADING, TABLE_SELECTED
 
 from collectors.processes import get_processes
 
@@ -16,21 +16,16 @@ class ProcessesFrame(CTk.CTkFrame):
     self.total_label = total_label
 
     self.processes = []
+    self._loading = False
     self.sort_by = "cpu"
     self.query = ""
-    
+
     self.style = ttk.Style()
     self.style.theme_use("default")
-    self.style.configure("Treeview", background="#2b2b2b", foreground="#e6e6e6",fieldbackground="#2b2b2b", rowheight=32, borderwidth=0)
-    self.style.configure("Treeview.Heading", background="#2b2b2b", foreground="#a3a3a3", relief="flat")
-    self.style.map("Treeview", background=[("selected", "#243b55")])
+    self.apply_theme()
     
     self.after(20, self.setup_treeview)
-    self.update_idletasks()
-    
-    self.after(300, self.start_tread)
 
-    self._loading = False
     self.after(300, self.auto_update)
   
   def setup_treeview(self):
@@ -60,10 +55,10 @@ class ProcessesFrame(CTk.CTkFrame):
 
   def auto_update(self):
     if self.winfo_ismapped():
-      self.start_tread()
+      self.start_thread()
     self.after(2000, self.auto_update)
   
-  def start_tread(self):
+  def start_thread(self):
     if self._loading:
       return
     self._loading = True
@@ -118,6 +113,7 @@ class ProcessesFrame(CTk.CTkFrame):
     else:
       data = self.processes
     self.display_data(data)
+    self.total_label.configure(text=f"Total: {len(self.processes)}")
 
   def change_sort(self, option):
     self.sort_by = option.lower()
@@ -127,8 +123,19 @@ class ProcessesFrame(CTk.CTkFrame):
   def sort_processes(self):
     self.processes.sort(key=itemgetter(f"{self.sort_by}".lower()), reverse=True)
 
-  def update_processes(self):
-    self.processes = get_processes()
-    self.sort_processes()
-    self.refresh_view()
-    self.total_label.configure(text=f"Total: {len(self.processes)}")
+  def pick(self, color):
+    if isinstance(color, (tuple, list)):
+      return color[0] if CTk.get_appearance_mode() == "Light" else color[1]
+    return color
+
+  def apply_theme(self):
+    bg = self.pick(FRAME_BG)
+    fg = self.pick(TABLE_TEXT)
+    heading_fg = self.pick(TABLE_HEADING)
+    selected = self.pick(TABLE_SELECTED)
+
+    self.style.configure("Treeview", background=bg, foreground=fg, fieldbackground=bg, rowheight=32, borderwidth=0)
+    self.style.configure("Treeview.Heading", background=bg, foreground=heading_fg, relief="flat")
+    self.style.map("Treeview", background=[("selected", selected)], foreground=[("selected", fg)])
+    
+    self.style.map("Treeview.Heading", background=[("active", bg)], foreground=[("active", heading_fg)])

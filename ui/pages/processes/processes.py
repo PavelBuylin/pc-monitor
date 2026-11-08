@@ -35,7 +35,7 @@ class ProcessesPage(CTk.CTkFrame):
     self.processes_frame = ProcessesFrame(self, self.selected_label, self.total_label)
     self.processes_frame.grid(row=2, column=0, padx=5, pady=(10, 0), columnspan=3, sticky="nsew")
     
-    update_button = UpdateButton(self, self.processes_frame.update_processes)
+    update_button = UpdateButton(self, self.processes_frame.start_thread)
     update_button.grid(row=1, column=2, padx=5, pady=5, sticky="e")
     
     filter_entry.bind("<KeyRelease>", lambda event: self.processes_frame.filter_data(event, filter_entry))
