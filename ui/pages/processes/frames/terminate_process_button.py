@@ -14,3 +14,4 @@ class TerminateProcessButton(CTk.CTkButton):
 
     if selected_pid:
       psutil.Process(selected_pid).terminate()
+      self.processes_frame.update_processes()
