@@ -1,5 +1,7 @@
 import psutil
 
+CPU_COUNT = psutil.cpu_count() or 1
+
 for proc in psutil.process_iter():
   try:
       proc.cpu_percent(interval=None)
@@ -18,7 +20,7 @@ def get_processes():
       processes.append({
         "name": proc.info["name"],
         "pid": proc.info["pid"],
-        "cpu": round(proc.info["cpu_percent"] / psutil.cpu_count()),
+        "cpu": round(proc.info["cpu_percent"] / CPU_COUNT),
         "ram": round(proc.info["memory_info"].rss / (1024 ** 2), 2),
         "status": proc.info["status"],
       })

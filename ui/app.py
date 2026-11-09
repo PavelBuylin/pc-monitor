@@ -8,9 +8,14 @@ from ui.pages.processes.processes import ProcessesPage
 from ui.pages.settings.settings import SettingsPage
 from ui.colors import BG
 
+from collectors.processes_worker import start_worker
+
 class App(CTk.CTk):
   def __init__(self):
     super().__init__(fg_color=BG)
+    self.attributes("-alpha", 0.0)
+    
+    self.data_queue, self.refresh_event = start_worker()
     CTk.set_appearance_mode("Dark")
     
     WindowSettings(self)
@@ -23,7 +28,7 @@ class App(CTk.CTk):
     self.page_dashboard = DashboardPage(self.page_container)
     self.page_container.frames["Dashboard"] = self.page_dashboard
     
-    self.page_processes = ProcessesPage(self.page_container)
+    self.page_processes = ProcessesPage(self.page_container, self.data_queue, self.refresh_event)
     self.page_container.frames["Processes"] = self.page_processes
     
     self.page_settings = SettingsPage(self.page_container)
@@ -32,7 +37,15 @@ class App(CTk.CTk):
     self.grid_rowconfigure(0, weight=1)
     self.grid_columnconfigure(1, weight=1)
     
-    self.sidebar.select_page("Processes")
+    self.sidebar.select_page("Dashboard")
+    
+    self.after(400, self.fade_in)
+  
+  def fade_in(self, alpha=0.0):
+    alpha = min(alpha + 0.1, 1.0)
+    self.attributes("-alpha", alpha)
+    if alpha < 1.0:
+      self.after(15, lambda: self.fade_in(alpha))
   
   def show_page(self, page_name):
     frame = self.page_container.frames[page_name]

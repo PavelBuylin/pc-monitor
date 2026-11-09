@@ -12,8 +12,9 @@ def get_disk_speed():
   
   elapsed = now_time - _last_time
   
-  write = (now.write_bytes - _last.write_bytes) / elapsed / (1024 ** 2)
-  read = (now.read_bytes - _last.read_bytes) / elapsed / (1024 ** 2)
+  if now and _last is not None :
+    write = (now.write_bytes - _last.write_bytes) / elapsed / (1024 ** 2)
+    read = (now.read_bytes - _last.read_bytes) / elapsed / (1024 ** 2)
   
   _last, _last_time = now, now_time
   

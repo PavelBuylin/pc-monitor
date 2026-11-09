@@ -13,5 +13,10 @@ class TerminateProcessButton(CTk.CTkButton):
     selected_pid = self.processes_frame.selected_pid
 
     if selected_pid:
-      psutil.Process(selected_pid).terminate()
-      self.processes_frame.start_thread()
+      try:
+        psutil.Process(int(selected_pid)).terminate()
+      except (psutil.NoSuchProcess, psutil.AccessDenied):
+        pass
+
+      self.processes_frame.remove_process(int(selected_pid))
+      self.processes_frame.request_update()
