@@ -21,12 +21,15 @@ class SidebarFrame(CTk.CTkFrame):
     self.processes_btn = SidebarButton(self, text="Processes", command=lambda: self.select_page("Processes"))
     self.processes_btn.grid(row=2, column=0, padx=30, pady=(0, 10), sticky="ew")
     
-    self.settings_btn = SidebarButton(self, text="Settings", command=lambda: self.select_page ("Settings"))
-    self.settings_btn.grid(row=3, column=0, padx=30, pady=(0, 10), sticky="ew")
+    self.network_btn = SidebarButton(self, text="Network", command=lambda: self.select_page("Network"))
+    self.network_btn.grid(row=3, column=0, padx=30, pady=(0, 10), sticky="ew")
+    
+    self.settings_btn = SidebarButton(self, text="Settings", command=lambda: self.select_page("Settings"))
+    self.settings_btn.grid(row=4, column=0, padx=30, pady=(0, 10), sticky="ew")
     
     self.appearance_mode_option_menu = CTk.CTkOptionMenu(master=self, values=["Dark", "Light"], command=self.change_appearance_mode_event, text_color=TEXT, button_color=SIDEBAR_BG, button_hover_color=SIDEBAR_BG, fg_color=SIDEBAR_BG)
-    self.grid_rowconfigure(4, weight=1)
-    self.appearance_mode_option_menu.grid(row=5, column=0, pady=(0, 30))
+    self.grid_rowconfigure(5, weight=1)
+    self.appearance_mode_option_menu.grid(row=6, column=0, pady=(0, 30))
     self.appearance_mode_option_menu.set("Theme: Dark")
     
   def change_appearance_mode_event(self, new_appearance_mode):
@@ -38,6 +41,7 @@ class SidebarFrame(CTk.CTkFrame):
     buttons = {
       "Dashboard": self.dashboard_btn,
       "Processes": self.processes_btn,
+      "Network": self.network_btn,
       "Settings": self.settings_btn
     }
     

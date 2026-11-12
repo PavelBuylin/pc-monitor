@@ -5,6 +5,7 @@ from ui.sidebar_frame import SidebarFrame
 from ui.page_container import PageContainer
 from ui.pages.dashboard.dashboard import DashboardPage
 from ui.pages.processes.processes import ProcessesPage
+from ui.pages.network.network import NetworkPage
 from ui.pages.settings.settings import SettingsPage
 from ui.colors import BG
 
@@ -31,13 +32,16 @@ class App(CTk.CTk):
     self.page_processes = ProcessesPage(self.page_container, self.data_queue, self.refresh_event)
     self.page_container.frames["Processes"] = self.page_processes
     
+    self.page_network = NetworkPage(self.page_container)
+    self.page_container.frames["Network"] = self.page_network
+    
     self.page_settings = SettingsPage(self.page_container)
     self.page_container.frames["Settings"] = self.page_settings
         
     self.grid_rowconfigure(0, weight=1)
     self.grid_columnconfigure(1, weight=1)
     
-    self.sidebar.select_page("Dashboard")
+    self.sidebar.select_page("Network")
     
     self.after(400, self.fade_in)
   
