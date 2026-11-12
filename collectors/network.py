@@ -1,6 +1,7 @@
 import psutil
 import socket
 import subprocess
+import platform
 import time
 
 _last = psutil.net_io_counters()
@@ -35,33 +36,69 @@ def get_local_ip():
     s.close()
   return ip
 
-def is_connected(name):
-  cmd = f'(Get-NetAdapter -Name "{name}").MediaConnectionState'
-  out = subprocess.check_output(
-      ["powershell", "-Command", cmd], text=True,
-      creationflags=subprocess.CREATE_NO_WINDOW).strip()
-  return out == "Connected"
+# windows
+def get_adapter_info_windows(name):
+  cmd = (f'$a = Get-NetAdapter -Name "{name}"; '
+         f'"$($a.MediaConnectionState)|$($a.PhysicalMediaType)"')
+  try:
+    out = subprocess.check_output(
+      ["powershell", "-NoProfile", "-NonInteractive", "-Command", cmd],
+      text=True, creationflags=subprocess.CREATE_NO_WINDOW
+    ).strip()
+  except (subprocess.CalledProcessError, FileNotFoundError, OSError):
+    return None
 
-def get_adapter_kind(name):
-  cmd = f'(Get-NetAdapter -Name "{name}").PhysicalMediaType'
-  out = subprocess.check_output(
-    ["powershell", "-NoProfile", "-NonInteractive", "-Command", cmd],
-    text=True, creationflags=subprocess.CREATE_NO_WINDOW
-  ).strip()
-  if "802.11" in out:
+  state, _, media = out.partition("|")
+  if state != "Connected":
+    return None
+  if "802.11" in media:
     return "Wi-Fi"
-  if "802.3" in out:
+  if "802.3" in media:
     return "Ethernet"
   return "Other"
+
+# macos
+def get_adapter_kind_macos(name):
+  try:
+    out = subprocess.check_output(["networksetup", "-listallhardwareports"], text=True)
+  except (subprocess.CalledProcessError, FileNotFoundError, OSError):
+    return "Other"
+
+  port = None
+  for line in out.splitlines():
+    if line.startswith("Hardware Port:"):
+      port = line.split(":", 1)[1].strip()
+    elif line.startswith("Device:") and line.split(":", 1)[1].strip() == name:
+      if port == "Wi-Fi":
+        return "Wi-Fi"
+      if "Ethernet" in port or "LAN" in (port or ""):
+        return "Ethernet"
+      return "Other"
+  return "Other"
+
+def is_connected_macos(name):
+  try:
+    out = subprocess.check_output(["ifconfig", name], text=True)
+  except (subprocess.CalledProcessError, FileNotFoundError, OSError):
+    return False
+  return "status: active" in out
+
+def get_adapter_info(name):
+  if platform.system() == "win32":
+    return get_adapter_info_windows(name)
+  if platform.system() == "Darwin":
+    if not is_connected_macos(name):
+      return None
+    return get_adapter_kind_macos(name)
 
 def get_active_adapter():
   ip = get_local_ip()
   if ip is None:
     return None, None
+
   for name, addrs in psutil.net_if_addrs().items():
     for a in addrs:
       if a.family == socket.AF_INET and a.address == ip:
-        if is_connected(name):
-          return get_adapter_kind(name), ip
-        return None, ip
+        return get_adapter_info(name), ip
+
   return None, ip
