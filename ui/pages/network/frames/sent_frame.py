@@ -15,25 +15,8 @@ class SentFrame(CTk.CTkFrame):
     label = CTk.CTkLabel(self, text="Sent", text_color=DEFAULT_TEXT)
     label.grid(row=0, column=0, padx=10, pady=(10, 3), sticky="w")
     
-    self.label_sent = CTk.CTkLabel(self, text="0.3 MB/s", font=("Arial", 30, "bold"))
+    self.label_sent = CTk.CTkLabel(self, text="0.0 MB/s", font=("Arial", 30, "bold"))
     self.label_sent.grid(row=1, column=0, padx=10, pady=(0, 10), sticky="w")
-    
-    
-  def start_thread(self):
-    thread = threading.Thread(target=self.set_cpu_name)
-    thread.daemon = True
-    thread.start()
   
-  def set_cpu_name(self):
-    cpu_name = get_cpu_name()
-    self.after(0, self.display_data, cpu_name)
-  
-  def display_data(self, data):
-    self.cpu_name.configure(text=data)
-  
-  def update_usage(self):
-    usage = get_cpu_usage()
-    self.label_percent.configure(text=f"{usage:.0f}%")
-    self.bar.set(usage / 100)
-    update_bar(self.bar, usage)
-    self.after(1000, self.update_usage)
+  def set_value(self, mb_per_sec):
+    self.label_sent.configure(text=f"{mb_per_sec:.1f} MB/s")

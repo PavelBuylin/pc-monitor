@@ -1,7 +1,7 @@
 import customtkinter as CTk
 import threading
 
-from collectors.network import get_active_adapter
+from collectors.network import get_active_adapter, get_network_speed, get_session_totals, format_bytes
 
 from ui.pages.network.frames.received_frame import ReceivedFrame
 from ui.pages.network.frames.sent_frame import SentFrame
@@ -31,17 +31,17 @@ class NetworkPage(CTk.CTkFrame):
 
     self.grid_rowconfigure(2, weight=1)
 
-    received_frame = ReceivedFrame(self)
-    received_frame.grid(row=1, column=0, sticky="ew", padx=5, columnspan=2)
+    self.received_frame = ReceivedFrame(self)
+    self.received_frame.grid(row=1, column=0, sticky="ew", padx=5, columnspan=2)
     
-    sent_frame = SentFrame(self)
-    sent_frame.grid(row=1, column=2, sticky="ew", padx=5, columnspan=2)
+    self.sent_frame = SentFrame(self)
+    self.sent_frame.grid(row=1, column=2, sticky="ew", padx=5, columnspan=2)
     
-    all_received_frame = AllReceivedFrame(self)
-    all_received_frame.grid(row=1, column=4, sticky="ew", padx=5, columnspan=2)
+    self.all_received_frame = AllReceivedFrame(self)
+    self.all_received_frame.grid(row=1, column=4, sticky="ew", padx=5, columnspan=2)
 
-    all_sent_frame = AllSentFrame(self)
-    all_sent_frame.grid(row=1, column=6, sticky="ew", padx=5, columnspan=2)
+    self.all_sent_frame = AllSentFrame(self)
+    self.all_sent_frame.grid(row=1, column=6, sticky="ew", padx=5, columnspan=2)
 
     for i in range(8):
       self.grid_columnconfigure(i, weight=1, uniform="cards")
@@ -57,6 +57,8 @@ class NetworkPage(CTk.CTkFrame):
     
     self.after(300, self.start_thread)
     self.after(300, self.poll_result)
+    
+    self.update_network()
   
   def start_thread(self):
     if self.winfo_ismapped() and not self._loading:
@@ -81,3 +83,14 @@ class NetworkPage(CTk.CTkFrame):
       else:
         self.connect_label.configure(text=f"{kind} {ip}")
     self.after(300, self.poll_result)
+  
+  def update_network(self):
+    if self.winfo_ismapped():
+      speed = get_network_speed()
+      self.received_frame.set_value(speed["recv"])
+      self.sent_frame.set_value(speed["sent"])
+      
+      totals = get_session_totals()
+      self.all_received_frame.set_value(format_bytes(totals["recv"]))
+      self.all_sent_frame.set_value(format_bytes(totals["sent"]))
+    self.after(1000, self.update_network)

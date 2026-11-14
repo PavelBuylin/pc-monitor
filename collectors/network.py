@@ -25,6 +25,22 @@ def get_network_speed():
 		"recv": recv
   }
 
+_start = psutil.net_io_counters()
+
+def get_session_totals():
+  now = psutil.net_io_counters()
+  return {
+    "sent": max(0, now.bytes_sent - _start.bytes_sent),
+    "recv": max(0, now.bytes_recv - _start.bytes_recv),
+  }
+
+def format_bytes(n):
+  for unit in ("B", "KB", "MB", "GB"):
+    if n < 1024:
+      return f"{n:.1f} {unit}"
+    n /= 1024
+  return f"{n:.1f} TB"
+
 def get_local_ip():
   s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
   try:
