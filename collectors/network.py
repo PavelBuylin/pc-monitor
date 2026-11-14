@@ -39,7 +39,7 @@ def get_local_ip():
 # windows
 def get_adapter_info_windows(name):
   cmd = (f'$a = Get-NetAdapter -Name "{name}"; '
-         f'"$($a.MediaConnectionState)|$($a.PhysicalMediaType)"')
+         f'"$($a.MediaConnectionState)|$($a.PhysicalMediaType)|$($a.HardwareInterface)"')
   try:
     out = subprocess.check_output(
       ["powershell", "-NoProfile", "-NonInteractive", "-Command", cmd],
@@ -48,8 +48,10 @@ def get_adapter_info_windows(name):
   except (subprocess.CalledProcessError, FileNotFoundError, OSError):
     return None
 
-  state, _, media = out.partition("|")
-  if state != "Connected":
+  parts = (out.split("|") + ["", "", ""])[:3]
+  state, media, hardware = parts
+
+  if state != "Connected" or hardware != "True":
     return None
   if "802.11" in media:
     return "Wi-Fi"
@@ -64,14 +66,14 @@ def get_adapter_kind_macos(name):
   except (subprocess.CalledProcessError, FileNotFoundError, OSError):
     return "Other"
 
-  port = None
+  port = ""
   for line in out.splitlines():
     if line.startswith("Hardware Port:"):
       port = line.split(":", 1)[1].strip()
     elif line.startswith("Device:") and line.split(":", 1)[1].strip() == name:
       if port == "Wi-Fi":
         return "Wi-Fi"
-      if "Ethernet" in port or "LAN" in (port or ""):
+      if "Ethernet" in port or "LAN" in port:
         return "Ethernet"
       return "Other"
   return "Other"
@@ -84,7 +86,7 @@ def is_connected_macos(name):
   return "status: active" in out
 
 def get_adapter_info(name):
-  if platform.system() == "win32":
+  if platform.system() == "Windows":
     return get_adapter_info_windows(name)
   if platform.system() == "Darwin":
     if not is_connected_macos(name):
