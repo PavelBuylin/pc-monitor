@@ -9,23 +9,24 @@ import re
 _last = psutil.net_io_counters()
 _last_time = time.time()
 
+_cached = {"sent": 0.0, "recv": 0.0}
+
 def get_network_speed():
-  global _last, _last_time
-  
-  now = psutil.net_io_counters()
+  global _last, _last_time, _cached
+
   now_time = time.time()
-  
-  elapsed = now_time - _last_time
-  
-  sent = (now.bytes_sent - _last.bytes_sent) / elapsed / (1024 ** 2)
-  recv = (now.bytes_recv - _last.bytes_recv) / elapsed / (1024 ** 2)
-  
-  _last, _last_time = now, now_time
-  
-  return {
-		"sent": sent,
-		"recv": recv
+  if now_time - _last_time < 0.5:
+    return _cached
+
+  now = psutil.net_io_counters()
+  elapsed = max(now_time - _last_time, 0.001)
+
+  _cached = {
+    "sent": (now.bytes_sent - _last.bytes_sent) / elapsed / (1024 ** 2),
+    "recv": (now.bytes_recv - _last.bytes_recv) / elapsed / (1024 ** 2),
   }
+  _last, _last_time = now, now_time
+  return _cached
 
 _start = psutil.net_io_counters()
 

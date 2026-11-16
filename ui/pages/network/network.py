@@ -94,3 +94,6 @@ class NetworkPage(CTk.CTkFrame):
       self.all_received_frame.set_value(format_bytes(totals["recv"]))
       self.all_sent_frame.set_value(format_bytes(totals["sent"]))
     self.after(1000, self.update_network)
+  
+  def update_colors(self):
+    self.graph_frame.update_color()

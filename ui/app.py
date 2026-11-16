@@ -57,4 +57,5 @@ class App(CTk.CTk):
   
   def update_theme(self):
     self.page_dashboard.update_colors()
+    self.page_network.update_colors()
     self.page_processes.processes_frame.apply_theme()
