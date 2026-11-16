@@ -35,7 +35,7 @@ class GraphFrame(CTk.CTkFrame):
     
     (self.line_recv,) = self.ax.plot(self.data_recv, color="#3b9ae1", linewidth=4, label="Received")
     (self.line_sent,) = self.ax.plot(self.data_sent, color="#3fb950", linewidth=4, label="Sent")
-    self.legend = self.ax.legend(loc="upper right", frameon=False, fontsize=8)
+    self.legend = self.ax.legend(loc="upper right", frameon=False, fontsize=8, labelcolor="#a3a3a3")
     
     self.canvas = FigureCanvasTkAgg(self.fig, master=self)
     self.canvas.get_tk_widget().pack(fill="both", expand=True, padx=10)
