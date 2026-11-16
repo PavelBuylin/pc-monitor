@@ -120,3 +120,37 @@ def get_active_adapter():
         return get_adapter_info(name), ip
 
   return None, ip
+
+def format_addr(addr):
+  if not addr:
+    return "-"
+  ip, port = addr
+  return f"{ip}:{port}"
+
+def get_connections(limit=50):
+  rows = []
+  try:
+    conns = psutil.net_connections(kind="inet")
+  except psutil.AccessDenied:
+    return None
+
+  names = {}
+  for c in conns:
+    if not c.raddr and c.status != psutil.CONN_LISTEN:
+      continue
+
+    if c.pid not in names:
+      try:
+        names[c.pid] = psutil.Process(c.pid).name() if c.pid else "-"
+      except (psutil.NoSuchProcess, psutil.AccessDenied):
+        names[c.pid] = "-"
+
+    rows.append({
+      "process": names[c.pid],
+      "local": format_addr(c.laddr),
+      "remote": format_addr(c.raddr),
+      "status": c.status,
+    })
+
+  rows.sort(key=lambda r: r["status"] != "ESTABLISHED")
+  return rows[:limit]
