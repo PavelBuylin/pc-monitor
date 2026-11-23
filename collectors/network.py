@@ -48,6 +48,33 @@ def get_adapter_info_windows(name):
   return "Other"
 
 # macos
+def _connections_macos(limit=50):
+  try:
+    out = subprocess.run(
+      ["lsof", "-i", "-n", "-P"],
+      capture_output=True, text=True, timeout=5
+    ).stdout
+  except (OSError, subprocess.SubprocessError):
+    return None
+
+  rows = []
+  for line in out.splitlines()[1:]:
+    parts = line.split()
+    if len(parts) < 9:
+      continue
+    m = re.match(r"(\S+?)(?:->(\S+))?\s+\((\w+)\)", " ".join(parts[8:]))
+    if not m:
+      continue
+    rows.append({
+      "process": parts[0].replace("\\x20", " "),
+      "local": m.group(1),
+      "remote": m.group(2) or "-",
+      "status": m.group(3),
+    })
+
+  rows.sort(key=lambda r: r["status"] != "ESTABLISHED")
+  return rows[:limit]
+
 def get_adapter_kind_macos(name):
   try:
     out = subprocess.check_output(["networksetup", "-listallhardwareports"], text=True)
@@ -104,6 +131,8 @@ def get_connections(limit=50):
   try:
     conns = psutil.net_connections(kind="inet")
   except psutil.AccessDenied:
+    if platform.system() == "Darwin":
+      return _connections_macos(limit)
     return None
 
   names = {}
@@ -172,9 +201,15 @@ def _kinds_macos():
     elif line.startswith("Device:"):
       dev = line.split(":", 1)[1].strip()
       if port == "Wi-Fi":
-        result[dev] = ("Wi-Fi", None)
+        kind = "Wi-Fi"
       elif "Ethernet" in port or "LAN" in port:
-        result[dev] = ("Ethernet", None)
+        kind = "Ethernet"
+      else:
+        continue
+
+      connected = is_connected_macos(dev)
+      if connected:
+        result[dev] = (kind, connected)
   return result
 
 def _kinds_linux():
@@ -220,15 +255,28 @@ def get_adapters():
     kind, connected = kinds[name]
     st = stats[name]
     up = st.isup if connected is None else connected
+    if not up:
+      continue
     mac = next((a.address for a in addrs if a.family == psutil.AF_LINK), "-")
     result.append({
-      "name": name,
-      "kind": kind,
-      "up": up,
-      "speed": st.speed,
-      "mac": mac.replace("-", ":"),
-      "signal": _wifi_signal_dbm() if kind == "Wi-Fi" and up else None,
+        "name": name,
+        "kind": kind,
+        "up": up,
+        "speed": st.speed,
+        "mac": mac.replace("-", ":"),
+        "signal": _wifi_signal_dbm() if kind == "Wi-Fi" and up else None,
     })
+
+  if not result:
+    result.append({
+        "name": "Ethernet",
+        "kind": "Ethernet",
+        "up": False,
+        "speed": 0,
+        "mac": "-",
+        "signal": None,
+    })
+
   return result
 
 _nic_last = {}
