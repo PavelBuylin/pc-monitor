@@ -1,9 +1,11 @@
 import customtkinter as CTk
+import platform
 
 from ui.window_settings import WindowSettings
 from ui.sidebar_frame import SidebarFrame
 from ui.page_container import PageContainer
 from ui.pages.dashboard.dashboard import DashboardPage
+from ui.pages.graphics.graphics import GraphicsPage
 from ui.pages.processes.processes import ProcessesPage
 from ui.pages.network.network import NetworkPage
 from ui.pages.settings.settings import SettingsPage
@@ -29,6 +31,10 @@ class App(CTk.CTk):
     self.page_dashboard = DashboardPage(self.page_container)
     self.page_container.frames["Dashboard"] = self.page_dashboard
     
+    if platform.system() != "Darwin":
+      self.page_graphics = GraphicsPage(self.page_container)
+      self.page_container.frames["Graphics"] = self.page_graphics
+    
     self.page_processes = ProcessesPage(self.page_container, self.data_queue, self.refresh_event)
     self.page_container.frames["Processes"] = self.page_processes
     
@@ -41,7 +47,7 @@ class App(CTk.CTk):
     self.grid_rowconfigure(0, weight=1)
     self.grid_columnconfigure(1, weight=1)
     
-    self.sidebar.select_page("Network")
+    self.sidebar.select_page("Dashboard")
     
     self.after(400, self.fade_in)
   
@@ -57,5 +63,7 @@ class App(CTk.CTk):
   
   def update_theme(self):
     self.page_dashboard.update_colors()
+    if hasattr(self, "page_graphics"):
+      self.page_graphics.update_colors()
     self.page_network.update_colors()
     self.page_processes.processes_frame.apply_theme()

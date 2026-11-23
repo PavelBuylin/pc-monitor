@@ -56,8 +56,8 @@ class NetworkGPUFrame(CTk.CTkFrame):
     
     self.label_recv_val.configure(text=f"{network["recv"]:.1f} MB/s")
     self.label_sent_val.configure(text=f"{network["sent"]:.1f} MB/s")
-
-    if self.sys_name != "Darwin":
+    
+    if self.sys_name != "Darwin" and gpu:
       self.label_gpu_val.configure(text=f"{gpu["load"]:.0f}%")
       self.label_temp_val.configure(text=f"{gpu["temperature"]:.0f} °C")
     
