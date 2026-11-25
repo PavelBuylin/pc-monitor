@@ -8,6 +8,7 @@ from ui.pages.dashboard.dashboard import DashboardPage
 from ui.pages.graphics.graphics import GraphicsPage
 from ui.pages.processes.processes import ProcessesPage
 from ui.pages.network.network import NetworkPage
+from ui.pages.history.history import HistoryPage
 from ui.pages.settings.settings import SettingsPage
 from ui.colors import BG
 
@@ -40,6 +41,9 @@ class App(CTk.CTk):
     
     self.page_network = NetworkPage(self.page_container)
     self.page_container.frames["Network"] = self.page_network
+
+    self.page_history = HistoryPage(self.page_container)
+    self.page_container.frames["History"] = self.page_history
     
     self.page_settings = SettingsPage(self.page_container)
     self.page_container.frames["Settings"] = self.page_settings
@@ -67,3 +71,4 @@ class App(CTk.CTk):
       self.page_graphics.update_colors()
     self.page_network.update_colors()
     self.page_processes.processes_frame.apply_theme()
+    self.page_history.update_colors()

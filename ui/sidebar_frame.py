@@ -17,7 +17,7 @@ class SidebarFrame(CTk.CTkFrame):
     pages = ["Dashboard"]
     if platform.system() != "Darwin":
       pages.append("Graphics")
-    pages += ["Processes", "Network", "Settings"]
+    pages += ["Processes", "Network", "History", "Settings"]
 
     self.buttons = {}
     for index, name in enumerate(pages, start=1):
