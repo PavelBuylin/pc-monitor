@@ -53,17 +53,18 @@ class GraphicsPage(CTk.CTkFrame):
   def update_gpu(self):
     if self.winfo_ismapped():
       gpu = get_gpu_info()
+      extra = get_gpu_extra()
+
       if gpu:
         self.gpu_name.configure(text=f"{gpu['name']} · Driver {gpu['driver']}")
         self.specs_frame.set_value(gpu)
-        self.gpu_load_frame.set_value(gpu["load"], gpu['name'])
+        self.gpu_load_frame.set_value(gpu["load"], gpu["name"])
         self.vram_frame.set_value(gpu["memory_used"], gpu["memory_total"])
         self.temperature_frame.set_value(gpu["temperature"])
         self.graph_frame.update_graph(gpu["load"], gpu["temperature"])
       else:
         self.gpu_name.configure(text="No NVIDIA GPU found")
 
-      extra = get_gpu_extra()
       if extra:
         self.power_frame.set_value(extra["power"], extra["power_limit"])
         self.specs_frame.set_extra(extra)

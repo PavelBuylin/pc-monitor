@@ -17,8 +17,14 @@ class GPUGraphFrame(CTk.CTkFrame):
 
     bg = pick_color(FRAME_BG)
 
-    label = CTk.CTkLabel(self, text="Load and temperature, last minute", text_color=DEFAULT_TEXT, font=("", 14, "bold"))
-    label.pack(pady=(10, 0), anchor="center")
+    header = CTk.CTkFrame(self, fg_color="transparent")
+    header.pack(fill="x", padx=15, pady=(10, 0))
+
+    CTk.CTkLabel(header, text="Load and temperature, last minute", text_color=DEFAULT_TEXT, font=("", 14, "bold")).place(relx=0.0, rely=0.5, anchor="w")
+
+    for text, color in (("Temperature, °C", ORANGE), ("GPU, %", BLUE)):
+      CTk.CTkLabel(header, text=text, text_color=DEFAULT_TEXT, font=("", 12)).pack(side="right", padx=(4, 10))
+      CTk.CTkLabel(header, text="━", text_color=color, font=("", 12, "bold")).pack(side="right")
 
     self.fig = Figure(figsize=(1, 1), dpi=100, facecolor=bg)
     self.ax = self.fig.add_subplot(111)
@@ -30,13 +36,13 @@ class GPUGraphFrame(CTk.CTkFrame):
     for spine in self.ax.spines.values():
       spine.set_visible(False)
 
-    (self.line_load,) = self.ax.plot(self.data_load, color=BLUE, linewidth=2.5, label="GPU, %")
-    (self.line_temp,) = self.ax.plot(self.data_temp, color=ORANGE, linewidth=2.5, label="Temperature, °C")
-    self.legend = self.ax.legend(loc="upper right", frameon=False, fontsize=8, labelcolor=pick_color(DEFAULT_TEXT))
+    (self.line_load,) = self.ax.plot(self.data_load, color=BLUE, linewidth=2.5)
+    (self.line_temp,) = self.ax.plot(self.data_temp, color=ORANGE, linewidth=2.5)
 
     self.canvas = FigureCanvasTkAgg(self.fig, master=self)
-    self.canvas.get_tk_widget().configure(bg=bg)
-    self.canvas.get_tk_widget().pack(fill="both", expand=True, padx=10, pady=(0, 10))
+    widget = self.canvas.get_tk_widget()
+    widget.configure(bg=bg, highlightthickness=0)
+    widget.pack(fill="both", expand=True, padx=10, pady=(0, 10))
     self.canvas.draw()
 
   def update_graph(self, load, temp):
@@ -54,6 +60,3 @@ class GPUGraphFrame(CTk.CTkFrame):
     self.ax.tick_params(colors=pick_color(DEFAULT_TEXT), labelsize=8)
     self.canvas.get_tk_widget().configure(bg=bg)
     self.canvas.draw_idle()
-
-    for text in self.legend.get_texts():
-      text.set_color(pick_color(DEFAULT_TEXT))

@@ -53,17 +53,23 @@ class App(CTk.CTk):
     
     self.sidebar.select_page("Dashboard")
     
-    self.after(400, self.fade_in)
+    self.update_idletasks()
+    self.after(300, self.fade_in)
   
   def fade_in(self, alpha=0.0):
-    alpha = min(alpha + 0.1, 1.0)
+    alpha = min(alpha + 0.05, 1.0)
     self.attributes("-alpha", alpha)
     if alpha < 1.0:
       self.after(15, lambda: self.fade_in(alpha))
   
   def show_page(self, page_name):
-    frame = self.page_container.frames[page_name]
-    frame.tkraise()
+    frames = self.page_container.frames
+    if page_name not in frames:
+      return
+    for frame in frames.values():
+      frame.grid_remove()
+    frames[page_name].grid()
+    self.current_page = page_name
   
   def update_theme(self):
     self.page_dashboard.update_colors()

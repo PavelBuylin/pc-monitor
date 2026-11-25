@@ -1,34 +1,5 @@
 import time
-import GPUtil
 import pynvml
-
-_cache = {"time": 0.0, "data": None}
-
-def get_gpu_info():
-  if time.time() - _cache["time"] < 0.5:
-    return _cache["data"]
-
-  try:
-    gpus = GPUtil.getGPUs()
-  except Exception:
-    gpus = []
-
-  data = None
-  if gpus:
-    gpu = gpus[0]
-    data = {
-      "name": gpu.name,
-      "driver": gpu.driver,
-      "load": gpu.load * 100,
-      "temperature": gpu.temperature,
-      "memory_used": gpu.memoryUsed,
-      "memory_total": gpu.memoryTotal,
-      "memory_free": gpu.memoryFree,
-    }
-
-  _cache["data"] = data
-  _cache["time"] = time.time()
-  return data
 
 try:
   pynvml.nvmlInit()
@@ -36,12 +7,45 @@ try:
 except Exception:
   _handle = None
 
+_cache = {"time": 0.0, "data": None}
 
 def _safe(fn, *args):
   try:
     return fn(*args)
   except Exception:
     return None
+
+def _text(value):
+  return value.decode() if isinstance(value, bytes) else value
+
+def get_gpu_info():
+  if _handle is None:
+    return None
+
+  if time.time() - _cache["time"] < 0.5:
+    return _cache["data"]
+
+  util = _safe(pynvml.nvmlDeviceGetUtilizationRates, _handle)
+  memory = _safe(pynvml.nvmlDeviceGetMemoryInfo, _handle)
+  temp = _safe(pynvml.nvmlDeviceGetTemperature, _handle, pynvml.NVML_TEMPERATURE_GPU)
+  display = _safe(pynvml.nvmlDeviceGetDisplayActive, _handle)
+
+  memory_used = int(memory.used) if memory else 0
+  memory_total = int(memory.total) if memory else 0
+  memory_free = int(memory.free) if memory else 0
+
+  _cache["data"] = {
+    "name": _text(_safe(pynvml.nvmlDeviceGetName, _handle)) or "NVIDIA GPU",
+    "driver": _text(_safe(pynvml.nvmlSystemGetDriverVersion)) or "—",
+    "load": float(util.gpu) if util else 0.0,
+    "temperature": temp if temp is not None else 0,
+    "memory_used": memory_used / (1024 ** 2),
+    "memory_total": memory_total / (1024 ** 2),
+    "memory_free": memory_free / (1024 ** 2),
+    "display_active": bool(display),
+  }
+  _cache["time"] = time.time()
+  return _cache["data"]
 
 def get_gpu_extra():
   if _handle is None:

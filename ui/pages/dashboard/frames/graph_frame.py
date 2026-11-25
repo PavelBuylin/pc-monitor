@@ -34,6 +34,10 @@ class GraphFrame(CTk.CTkFrame):
     self.canvas = FigureCanvasTkAgg(self.fig, master=self)
     self.canvas.get_tk_widget().pack(fill="both", expand=True, padx=10, pady=7)
     
+    widget = self.canvas.get_tk_widget()
+    widget.configure(bg=bg, highlightthickness=0)
+    widget.pack(fill="both", expand=True, padx=10)
+    
     self.update_graph()
     
   def update_graph(self):
