@@ -1,12 +1,7 @@
 import customtkinter as CTk
 
 from ui.colors import FRAME_BG, DEFAULT_TEXT, TEXT, GRID
-
-STATS = [
-  ("CPU", "3%", "94%", "31%"),
-  ("RAM", "38%", "82%", "58%"),
-  ("Disk C:", "72%", "73%", "73%"),
-]
+from collectors.history_db import METRICS, NAMES, format_time
 
 class StatsFrame(CTk.CTkFrame):
   def __init__(self, master):
@@ -23,18 +18,30 @@ class StatsFrame(CTk.CTkFrame):
       CTk.CTkLabel(self, text=name, text_color=DEFAULT_TEXT, font=("", 12)) \
         .grid(row=1, column=col, padx=5, pady=(0, 5), sticky="w")
 
+    self.cells = {}
     row = 2
-    for name, low, high, avg in STATS:
+    for key in METRICS:
       CTk.CTkFrame(self, height=1, fg_color=GRID).grid(row=row, column=0, columnspan=4, padx=15, sticky="ew")
       row += 1
-      CTk.CTkLabel(self, text=name, text_color=TEXT, font=("", 13)) \
+      CTk.CTkLabel(self, text=NAMES[key], text_color=TEXT, font=("", 13)) \
         .grid(row=row, column=0, padx=15, pady=8, sticky="w")
-      for col, value in enumerate((low, high, avg), start=1):
-        CTk.CTkLabel(self, text=value, text_color=TEXT, font=("", 13, "bold")) \
-          .grid(row=row, column=col, padx=5, pady=8, sticky="w")
+      for i in range(3):
+        label = CTk.CTkLabel(self, text="—", text_color=TEXT, font=("", 13, "bold"))
+        label.grid(row=row, column=i + 1, padx=5, pady=8, sticky="w")
+        self.cells[(key, i)] = label
       row += 1
 
     CTk.CTkLabel(self, text="Peak load", text_color=DEFAULT_TEXT, font=("", 12)) \
       .grid(row=row, column=0, columnspan=4, padx=15, pady=(15, 2), sticky="w")
-    CTk.CTkLabel(self, text="14:32 · CPU 94%", text_color=TEXT, font=("", 13)) \
-      .grid(row=row + 1, column=0, columnspan=4, padx=15, pady=(0, 10), sticky="w")
+    self.peak = CTk.CTkLabel(self, text="—", text_color=TEXT, font=("", 13))
+    self.peak.grid(row=row + 1, column=0, columnspan=4, padx=15, pady=(0, 10), sticky="w")
+
+  def set_data(self, stats, peak):
+    for key in METRICS:
+      for i, value in enumerate(stats[key]):
+        self.cells[(key, i)].configure(text="—" if value is None else f"{value:.0f}%")
+
+    if peak and peak[1] is not None:
+      self.peak.configure(text=f"{format_time(peak[0])} · CPU {peak[1]:.0f}%")
+    else:
+      self.peak.configure(text="—")

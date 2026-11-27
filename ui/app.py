@@ -13,11 +13,13 @@ from ui.pages.settings.settings import SettingsPage
 from ui.colors import BG
 
 from collectors.processes_worker import start_worker
+from collectors.history_db import init_db, record_sample
 
 class App(CTk.CTk):
   def __init__(self):
     super().__init__(fg_color=BG)
     self.attributes("-alpha", 0.0)
+    init_db()
     
     self.data_queue, self.refresh_event = start_worker()
     CTk.set_appearance_mode("Dark")
@@ -55,6 +57,7 @@ class App(CTk.CTk):
     
     self.update_idletasks()
     self.after(300, self.fade_in)
+    self.after(1000, self.log_history)
   
   def fade_in(self, alpha=0.0):
     alpha = min(alpha + 0.05, 1.0)
@@ -66,10 +69,20 @@ class App(CTk.CTk):
     frames = self.page_container.frames
     if page_name not in frames:
       return
-    for frame in frames.values():
-      frame.grid_remove()
+
+    for name, frame in frames.items():
+      if name != page_name:
+        frame.grid_remove()
+        on_hide = getattr(frame, "on_hide", None)
+        if on_hide:
+          on_hide()
+
     frames[page_name].grid()
     self.current_page = page_name
+
+    on_show = getattr(frames[page_name], "on_show", None)
+    if on_show:
+      on_show()
   
   def update_theme(self):
     self.page_dashboard.update_colors()
@@ -78,3 +91,10 @@ class App(CTk.CTk):
     self.page_network.update_colors()
     self.page_processes.processes_frame.apply_theme()
     self.page_history.update_colors()
+  
+  def log_history(self):
+    try:
+      record_sample()
+    except Exception:
+      pass
+    self.after(10000, self.log_history)

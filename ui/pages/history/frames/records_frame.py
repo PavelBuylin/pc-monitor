@@ -1,34 +1,28 @@
 import customtkinter as CTk
+from tkinter import ttk
 
-from ui.colors import FRAME_BG, DEFAULT_TEXT, TEXT, GRID
-
-HEADERS = ("Time", "CPU", "RAM", "Disk")
-RECORDS = [
-  ("24.11 15:42:10", "42%", "61%", "73%"),
-  ("24.11 15:42:00", "38%", "61%", "73%"),
-  ("24.11 15:41:50", "45%", "60%", "73%"),
-  ("24.11 15:41:40", "31%", "60%", "73%"),
-]
+from ui.colors import FRAME_BG, DEFAULT_TEXT
+from collectors.history_db import format_time
 
 class RecordsFrame(CTk.CTkFrame):
   def __init__(self, master):
     super().__init__(master, fg_color=FRAME_BG, corner_radius=10)
 
-    for col in range(4):
-      self.grid_columnconfigure(col, weight=1, uniform="records")
-
     CTk.CTkLabel(self, text="Records", text_color=DEFAULT_TEXT, font=("", 12)) \
-      .grid(row=0, column=0, columnspan=4, padx=15, pady=(12, 2), sticky="w")
+      .pack(anchor="w", padx=15, pady=(12, 2))
 
-    for col, name in enumerate(HEADERS):
-      CTk.CTkLabel(self, text=name, text_color=DEFAULT_TEXT, font=("", 12)) \
-        .grid(row=1, column=col, padx=15, pady=(0, 4), sticky="w")
+    box = CTk.CTkFrame(self, fg_color="transparent")
+    box.pack(fill="both", expand=True, padx=10, pady=(0, 10))
 
-    row = 2
-    for record in RECORDS:
-      CTk.CTkFrame(self, height=1, fg_color=GRID).grid(row=row, column=0, columnspan=4, padx=15, sticky="ew")
-      row += 1
-      for col, value in enumerate(record):
-        CTk.CTkLabel(self, text=value, text_color=TEXT, font=("", 13)) \
-          .grid(row=row, column=col, padx=15, pady=8, sticky="w")
-      row += 1
+    columns = ("time", "cpu", "ram", "disk")
+    self.tree = ttk.Treeview(box, columns=columns, show="headings", selectmode="none", height=3)
+    for col, text in zip(columns, ("Time", "CPU", "RAM", "Disk")):
+      self.tree.heading(col, text=text, anchor="w")
+      self.tree.column(col, anchor="w", width=60, minwidth=40, stretch=True)
+
+    self.tree.pack(fill="both", expand=True)
+
+  def set_data(self, records):
+    self.tree.delete(*self.tree.get_children())
+    for ts, cpu, ram, disk in records:
+      self.tree.insert("", "end", values=(format_time(ts, seconds=True), f"{cpu:.0f}%", f"{ram:.0f}%", f"{disk:.0f}%"))
