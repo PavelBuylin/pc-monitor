@@ -1,5 +1,6 @@
 import customtkinter as CTk
 from collectors.disk import get_disk_speed
+from collectors import settings_store
 
 from ui.colors import FRAME_BG, DEFAULT_TEXT, TEXT
 
@@ -37,4 +38,4 @@ class DiskFrame(CTk.CTkFrame):
     self.label_read_val.configure(text=f"{disk["read"]:.1f} MB/s")
     self.label_write_val.configure(text=f"{disk["write"]:.1f} MB/s")
     
-    self.after(1000, self.update_info)
+    self.after(settings_store.interval_ms(), self.update_info)

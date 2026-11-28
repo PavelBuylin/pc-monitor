@@ -10,6 +10,7 @@ from ui.pages.graphics.frames.gpu_graph_frame import GPUGraphFrame
 from ui.pages.graphics.frames.specs_frame import SpecsFrame
 
 from collectors.gpu import get_gpu_info, get_gpu_extra
+from collectors import settings_store
 
 class GraphicsPage(CTk.CTkFrame):
   def __init__(self, master):
@@ -68,4 +69,8 @@ class GraphicsPage(CTk.CTkFrame):
       if extra:
         self.power_frame.set_value(extra["power"], extra["power_limit"])
         self.specs_frame.set_extra(extra)
-    self.after(1000, self.update_gpu)
+    self.after(settings_store.interval_ms(), self.update_gpu)
+
+  def redraw_units(self):
+    self.temperature_frame.redraw()
+    self.graph_frame.redraw()

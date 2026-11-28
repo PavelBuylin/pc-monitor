@@ -20,12 +20,12 @@ class AboutFrame(CTk.CTkFrame):
     self.values = {}
     for row, (name, value) in enumerate(ROWS, start=1):
       CTk.CTkLabel(self, text=name, text_color=TEXT, font=("Arial", 14)) \
-        .grid(row=row, column=0, padx=20, pady=12, sticky="w")
+        .grid(row=row, column=0, padx=20, pady=6, sticky="w")
       val = CTk.CTkLabel(self, text=value, text_color=TEXT, font=("Arial", 14, "bold"), anchor="e")
-      val.grid(row=row, column=1, padx=20, pady=12, sticky="e")
+      val.grid(row=row, column=1, padx=20, pady=6, sticky="e")
       self.values[name] = val
 
     CTk.CTkLabel(self, text="Python · CustomTkinter · psutil", text_color=TEXT, font=("Arial", 14)) \
-      .grid(row=len(ROWS) + 1, column=0, padx=20, pady=(12, 20), sticky="w")
+      .grid(row=len(ROWS) + 1, column=0, padx=20, pady=(12, 10), sticky="w")
     CTk.CTkLabel(self, text="Windows 11", text_color=DEFAULT_TEXT, font=("Arial", 14)) \
-      .grid(row=len(ROWS) + 1, column=1, padx=20, pady=(12, 20), sticky="e")
+      .grid(row=len(ROWS) + 1, column=1, padx=20, pady=(12, 10), sticky="e")

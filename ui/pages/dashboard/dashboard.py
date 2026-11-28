@@ -39,11 +39,14 @@ class DashboardPage(CTk.CTkFrame):
     self.graph_frame = GraphFrame(self)
     self.graph_frame.grid(row=2, column=0, sticky="nsew", columnspan=2, rowspan=3, padx=5, pady=(10, 20))
     
-    network_gpu_frame = NetworkGPUFrame(self)
-    network_gpu_frame.grid(row=2, column=2, sticky="new", padx=5, pady=(10, 5))
+    self.network_gpu_frame = NetworkGPUFrame(self)
+    self.network_gpu_frame.grid(row=2, column=2, sticky="new", padx=5, pady=(10, 5))
 
     disk_frame = DiskFrame(self)
     disk_frame.grid(row=3, column=2, sticky="nsew", padx=5, pady=(5, 20))
   
   def update_colors(self):
     self.graph_frame.update_color()
+
+  def redraw_units(self):
+    self.network_gpu_frame.redraw()

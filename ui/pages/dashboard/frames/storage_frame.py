@@ -4,6 +4,7 @@ from ui.colors import FRAME_BG, DEFAULT_TEXT
 
 from collectors.update_bar import update_bar
 from collectors.storage import get_disk_info
+from collectors import settings_store
 
 class StorageFrame(CTk.CTkFrame):
   def __init__(self, master):
@@ -31,4 +32,4 @@ class StorageFrame(CTk.CTkFrame):
     self.bar.set(disk_info["percent"] / 100)
     self.storage_info.configure(text=f"{disk_info["used"]:.0f} / {disk_info["total"]} GB")
     update_bar(self.bar, disk_info["percent"])
-    self.after(1000, self.update_usage)
+    self.after(settings_store.interval_ms(), self.update_usage)

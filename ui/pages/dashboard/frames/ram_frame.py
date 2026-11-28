@@ -4,6 +4,7 @@ from ui.colors import FRAME_BG, DEFAULT_TEXT
 
 from collectors.update_bar import update_bar
 from collectors.memory import get_ram_info
+from collectors import settings_store
 
 class RAMFrame(CTk.CTkFrame):
   def __init__(self, master):
@@ -31,4 +32,4 @@ class RAMFrame(CTk.CTkFrame):
     self.bar.set(ram_info["percent"] / 100)
     self.ram_info.configure(text=f"{ram_info["used"]} / {ram_info["total"]} GB")
     update_bar(self.bar, ram_info["percent"])
-    self.after(1000, self.update_usage)
+    self.after(settings_store.interval_ms(), self.update_usage)

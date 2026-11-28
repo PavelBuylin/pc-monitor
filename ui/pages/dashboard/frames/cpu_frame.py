@@ -5,6 +5,7 @@ from ui.colors import FRAME_BG, DEFAULT_TEXT
 
 from collectors.cpu import get_cpu_name, get_cpu_usage
 from collectors.update_bar import update_bar
+from collectors import settings_store
 
 class ProcessorFrame(CTk.CTkFrame):
   def __init__(self, master):
@@ -44,4 +45,4 @@ class ProcessorFrame(CTk.CTkFrame):
     self.label_percent.configure(text=f"{usage:.0f}%")
     self.bar.set(usage / 100)
     update_bar(self.bar, usage)
-    self.after(1000, self.update_usage)
+    self.after(settings_store.interval_ms(), self.update_usage)

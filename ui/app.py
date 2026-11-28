@@ -47,7 +47,7 @@ class App(CTk.CTk):
     self.page_history = HistoryPage(self.page_container)
     self.page_container.frames["History"] = self.page_history
     
-    self.page_settings = SettingsPage(self.page_container)
+    self.page_settings = SettingsPage(self.page_container, on_units_change=self.redraw_units)
     self.page_container.frames["Settings"] = self.page_settings
         
     self.grid_rowconfigure(0, weight=1)
@@ -98,3 +98,9 @@ class App(CTk.CTk):
     except Exception:
       pass
     self.after(10000, self.log_history)
+
+  def redraw_units(self):
+    for page in self.page_container.frames.values():
+      fn = getattr(page, "redraw_units", None)
+      if fn:
+        fn()

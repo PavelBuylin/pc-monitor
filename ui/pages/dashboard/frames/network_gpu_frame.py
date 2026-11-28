@@ -5,6 +5,7 @@ from ui.colors import FRAME_BG, DEFAULT_TEXT, TEXT
 
 from collectors.network import get_network_speed
 from collectors.gpu import get_gpu_info
+from collectors import settings_store, units
 
 class NetworkGPUFrame(CTk.CTkFrame):
   def __init__(self, master):
@@ -53,12 +54,24 @@ class NetworkGPUFrame(CTk.CTkFrame):
   def update_info(self):
     network = get_network_speed()
     gpu = get_gpu_info()
+
+    self._network = network
+    self._gpu = gpu
     
-    self.label_recv_val.configure(text=f"{network["recv"]:.1f} MB/s")
-    self.label_sent_val.configure(text=f"{network["sent"]:.1f} MB/s")
+    self.label_recv_val.configure(text=units.fmt_speed(network["recv"]))
+    self.label_sent_val.configure(text=units.fmt_speed(network["sent"]))
     
     if self.sys_name != "Darwin" and gpu:
-      self.label_gpu_val.configure(text=f"{gpu["load"]:.0f}%")
-      self.label_temp_val.configure(text=f"{gpu["temperature"]:.0f} °C")
+      self.label_gpu_val.configure(text=f"{gpu['load']:.0f}%")
+      self.label_temp_val.configure(text=units.fmt_temp(gpu["temperature"]))
     
-    self.after(1000, self.update_info)
+    self.after(settings_store.interval_ms(), self.update_info)
+
+  def redraw(self):
+    network = getattr(self, "_network", None)
+    gpu = getattr(self, "_gpu", None)
+    if network:
+      self.label_recv_val.configure(text=units.fmt_speed(network["recv"]))
+      self.label_sent_val.configure(text=units.fmt_speed(network["sent"]))
+    if gpu and self.sys_name != "Darwin":
+      self.label_temp_val.configure(text=units.fmt_temp(gpu["temperature"]))

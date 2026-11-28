@@ -12,8 +12,8 @@ class SegmentedChoice(CTk.CTkFrame):
     self.command = command
     self.buttons = {}
     for col, option in enumerate(options):
-      btn = CTk.CTkButton(self, text=option, height=36, width=0, corner_radius=8, border_width=1, border_color=GRID, font=("Arial", 13), cursor=CURSOR, command=lambda o=option: self.choose(o))
-      btn.grid(row=0, column=col, padx=(0 if col == 0 else 6, 0), ipadx=6)
+      btn = CTk.CTkButton(self, text=option, height=36, width=50, corner_radius=8, border_width=1, border_color=GRID, font=("Arial", 13), cursor=CURSOR, command=lambda o=option: self.choose(o))
+      btn.grid(row=0, column=col, padx=(0 if col == 0 else 6, 0))
       self.buttons[option] = btn
     self.select(selected)
 
@@ -29,7 +29,6 @@ class SegmentedChoice(CTk.CTkFrame):
         btn.configure(fg_color=ACTIVE, hover_color=ACTIVE, text_color="white", font=("Arial", 13, "bold"))
       else:
         btn.configure(fg_color="transparent", hover_color=HOVERING, text_color=TEXT, font=("Arial", 13))
-
 
 class SettingRow:
   @staticmethod

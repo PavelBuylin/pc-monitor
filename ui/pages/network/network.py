@@ -2,6 +2,7 @@ import customtkinter as CTk
 import threading
 
 from collectors.network import get_active_adapter, get_network_speed, get_session_totals, format_bytes
+from collectors import settings_store
 
 from ui.pages.network.frames.received_frame import ReceivedFrame
 from ui.pages.network.frames.sent_frame import SentFrame
@@ -93,7 +94,12 @@ class NetworkPage(CTk.CTkFrame):
       totals = get_session_totals()
       self.all_received_frame.set_value(format_bytes(totals["recv"]))
       self.all_sent_frame.set_value(format_bytes(totals["sent"]))
-    self.after(1000, self.update_network)
+    self.after(settings_store.interval_ms(), self.update_network)
   
   def update_colors(self):
     self.graph_frame.update_color()
+
+  def redraw_units(self):
+    self.received_frame.redraw()
+    self.sent_frame.redraw()
+    self.graph_frame.redraw()
