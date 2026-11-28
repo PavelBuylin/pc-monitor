@@ -1,0 +1,31 @@
+import customtkinter as CTk
+
+from ui.colors import FRAME_BG, DEFAULT_TEXT, TEXT
+
+ROWS = [
+  ("PC Monitor", "version 1.0"),
+  ("Build date", "27.11.2026"),
+  ("Python version", "3.12.4"),
+]
+
+class AboutFrame(CTk.CTkFrame):
+  def __init__(self, master):
+    super().__init__(master, fg_color=FRAME_BG, corner_radius=10)
+
+    self.grid_columnconfigure(1, weight=1)
+
+    CTk.CTkLabel(self, text="About", text_color=DEFAULT_TEXT, font=("", 12)) \
+      .grid(row=0, column=0, columnspan=2, padx=20, pady=(15, 0), sticky="w")
+
+    self.values = {}
+    for row, (name, value) in enumerate(ROWS, start=1):
+      CTk.CTkLabel(self, text=name, text_color=TEXT, font=("Arial", 14)) \
+        .grid(row=row, column=0, padx=20, pady=12, sticky="w")
+      val = CTk.CTkLabel(self, text=value, text_color=TEXT, font=("Arial", 14, "bold"), anchor="e")
+      val.grid(row=row, column=1, padx=20, pady=12, sticky="e")
+      self.values[name] = val
+
+    CTk.CTkLabel(self, text="Python · CustomTkinter · psutil", text_color=TEXT, font=("Arial", 14)) \
+      .grid(row=len(ROWS) + 1, column=0, padx=20, pady=(12, 20), sticky="w")
+    CTk.CTkLabel(self, text="Windows 11", text_color=DEFAULT_TEXT, font=("Arial", 14)) \
+      .grid(row=len(ROWS) + 1, column=1, padx=20, pady=(12, 20), sticky="e")
