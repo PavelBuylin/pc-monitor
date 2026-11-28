@@ -11,7 +11,7 @@ from ui.pages.settings.widgets import CURSOR
 from ui.colors import FRAME_BG, HOVERING
 
 class SettingsPage(CTk.CTkFrame):
-  def __init__(self, master, on_units_change=None):
+  def __init__(self, master, on_units_change=None, on_theme_change=None, on_tray_change=None):
     super().__init__(master, fg_color="transparent")
 
     self.grid(row=0, column=0, sticky="nsew")
@@ -42,5 +42,7 @@ class SettingsPage(CTk.CTkFrame):
     self.units_frame = UnitsFrame(right, on_change=on_units_change)
     self.units_frame.grid(row=0, column=0, sticky="ew", pady=(0, 10))
 
-    InterfaceFrame(right).grid(row=1, column=0, sticky="ew", pady=(0, 10))
+    self.interface_frame = InterfaceFrame(right, on_theme=on_theme_change, on_tray=on_tray_change)
+    self.interface_frame.grid(row=1, column=0, sticky="ew", pady=(0, 10))
+
     AboutFrame(right).grid(row=2, column=0, sticky="nsew", pady=(0, 20))

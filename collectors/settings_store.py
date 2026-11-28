@@ -3,7 +3,7 @@ import os
 import platform
 from pathlib import Path
 
-DEFAULTS = {"refresh": 2, "temp_unit": "°C", "speed_unit": "MB/s"}
+DEFAULTS = {"refresh": 2, "temp_unit": "°C", "speed_unit": "MB/s", "theme": "Dark", "tray": False}
 
 def _config_dir():
   system = platform.system()

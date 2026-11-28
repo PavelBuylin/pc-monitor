@@ -1,4 +1,5 @@
 import customtkinter as CTk
+import platform
 
 from ui.colors import FRAME_BG, DEFAULT_TEXT
 from ui.pages.settings.widgets import SegmentedChoice, SettingRow
@@ -15,13 +16,13 @@ class UnitsFrame(CTk.CTkFrame):
     CTk.CTkLabel(self, text="Units", text_color=DEFAULT_TEXT, font=("", 12)) \
       .grid(row=0, column=0, columnspan=2, padx=20, pady=(15, 0), sticky="w")
 
-    SettingRow.label(self, 1, "Temperature")
+    if platform.system() != "Darwin":
+      SettingRow.label(self, 1, "Temperature")
 
+      self.on_change = on_change or (lambda: None)
+      self.temperature = SegmentedChoice(self, list(units.TEMP_UNITS), units.temp_unit(), command=lambda o: self.apply("temp_unit", o))
 
-    self.on_change = on_change or (lambda: None)
-    self.temperature = SegmentedChoice(self, list(units.TEMP_UNITS), units.temp_unit(), command=lambda o: self.apply("temp_unit", o))
-
-    SettingRow.place(self.temperature, 1)
+      SettingRow.place(self.temperature, 1)
 
     SettingRow.label(self, 2, "Network speed")
     self.speed = SegmentedChoice(self, list(units.SPEED_UNITS), units.speed_unit(), command=lambda o: self.apply("speed_unit", o))

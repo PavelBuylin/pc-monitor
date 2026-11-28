@@ -4,6 +4,8 @@ import platform
 from ui.sidebar_button import SidebarButton
 from ui.colors import SIDEBAR_BG, TEXT, ACTIVE, HOVERING
 
+from collectors import settings_store
+
 class SidebarFrame(CTk.CTkFrame):
   def __init__(self, master, show_page, on_theme_change):
     super().__init__(master, width=240, fg_color=SIDEBAR_BG, corner_radius=0)
@@ -33,12 +35,10 @@ class SidebarFrame(CTk.CTkFrame):
       text_color=TEXT, button_color=SIDEBAR_BG, button_hover_color=SIDEBAR_BG, fg_color=SIDEBAR_BG
     )
     self.appearance_mode_option_menu.grid(row=spacer_row + 1, column=0, pady=(0, 30))
-    self.appearance_mode_option_menu.set("Theme: Dark")
+    self.appearance_mode_option_menu.set(f"Theme: {settings_store.get('theme')}")
 
   def change_appearance_mode_event(self, new_appearance_mode):
-    CTk.set_appearance_mode(new_appearance_mode)
-    self.appearance_mode_option_menu.set(f"Theme: {new_appearance_mode}")
-    self.on_theme_change()
+    self.on_theme_change(new_appearance_mode)
 
   def select_page(self, page_name):
     for name, btn in self.buttons.items():

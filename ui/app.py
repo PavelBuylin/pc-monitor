@@ -1,5 +1,6 @@
 import customtkinter as CTk
 import platform
+import queue
 
 from ui.window_settings import WindowSettings
 from ui.sidebar_frame import SidebarFrame
@@ -11,22 +12,27 @@ from ui.pages.network.network import NetworkPage
 from ui.pages.history.history import HistoryPage
 from ui.pages.settings.settings import SettingsPage
 from ui.colors import BG
+from ui.tray import Tray
 
 from collectors.processes_worker import start_worker
 from collectors.history_db import init_db, record_sample
+from collectors import settings_store
 
 class App(CTk.CTk):
   def __init__(self):
+    settings_store.load()
     super().__init__(fg_color=BG)
     self.attributes("-alpha", 0.0)
     init_db()
     
     self.data_queue, self.refresh_event = start_worker()
-    CTk.set_appearance_mode("Dark")
+    theme = settings_store.get("theme")
+    CTk.set_appearance_mode(theme if theme in ("Dark", "Light") else "Dark")
     
     WindowSettings(self)
     
-    self.sidebar = SidebarFrame(self, self.show_page, self.update_theme)
+    self.sidebar = SidebarFrame(self, self.show_page, self.set_theme)
+
     self.sidebar.grid(row=0, column=0, sticky="ns")
     
     self.page_container = PageContainer(self)
@@ -47,7 +53,7 @@ class App(CTk.CTk):
     self.page_history = HistoryPage(self.page_container)
     self.page_container.frames["History"] = self.page_history
     
-    self.page_settings = SettingsPage(self.page_container, on_units_change=self.redraw_units)
+    self.page_settings = SettingsPage(self.page_container, on_units_change=self.redraw_units, on_theme_change=self.set_theme, on_tray_change=self.on_tray_change)
     self.page_container.frames["Settings"] = self.page_settings
         
     self.grid_rowconfigure(0, weight=1)
@@ -58,6 +64,10 @@ class App(CTk.CTk):
     self.update_idletasks()
     self.after(300, self.fade_in)
     self.after(1000, self.log_history)
+
+    self.tray = Tray()
+    self.protocol("WM_DELETE_WINDOW", self.on_close)
+    self.after(300, self.poll_tray)
   
   def fade_in(self, alpha=0.0):
     alpha = min(alpha + 0.05, 1.0)
@@ -83,6 +93,13 @@ class App(CTk.CTk):
     on_show = getattr(frames[page_name], "on_show", None)
     if on_show:
       on_show()
+
+  def set_theme(self, mode):
+    settings_store.set("theme", mode)
+    CTk.set_appearance_mode(mode)
+    self.sidebar.appearance_mode_option_menu.set(f"Theme: {mode}")
+    self.page_settings.interface_frame.theme.select(mode)
+    self.update_theme()
   
   def update_theme(self):
     self.page_dashboard.update_colors()
@@ -104,3 +121,31 @@ class App(CTk.CTk):
       fn = getattr(page, "redraw_units", None)
       if fn:
         fn()
+
+  def on_tray_change(self, enabled):
+    if not enabled:
+      self.tray.stop()
+
+  def on_close(self):
+    if settings_store.get("tray") and self.tray.start():
+      self.withdraw()
+    else:
+      self.quit_app()
+
+  def poll_tray(self):
+    try:
+      while True:
+        event = self.tray.events.get_nowait()
+        if event == "show":
+          self.deiconify()
+          self.lift()
+          self.focus_force()
+        elif event == "quit":
+          self.quit_app()
+    except queue.Empty:
+      pass
+    self.after(300, self.poll_tray)
+
+  def quit_app(self):
+    self.tray.stop()
+    self.destroy()
