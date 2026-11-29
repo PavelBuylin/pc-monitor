@@ -5,7 +5,7 @@ from ui.colors import FRAME_BG, DEFAULT_TEXT, TEXT
 
 ROWS = [
   ("PC Monitor", "version 1.0"),
-  ("Build date", "28.11.2026"),
+  ("Build date", "29.11.2026"),
   ("Built with Python", f"v{platform.python_version()}"),
 ]
 
