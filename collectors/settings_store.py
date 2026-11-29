@@ -66,3 +66,8 @@ def reset():
     PATH.write_text(json.dumps(_data, indent=2), encoding="utf-8")
   except OSError:
     pass
+
+def data_dir():
+  d = _config_dir()
+  d.mkdir(parents=True, exist_ok=True)
+  return d

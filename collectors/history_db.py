@@ -13,7 +13,7 @@ from collectors.memory import get_ram_info
 from collectors.storage import get_disk_info
 from collectors import settings_store
 
-DB_PATH = Path(__file__).resolve().parent.parent / "history.db"
+DB_PATH = settings_store.data_dir() / "history.db"
 PERIODS = {"hour": 3600, "day": 86400, "week": 604800}
 METRICS = ("cpu", "ram", "disk")
 NAMES = {"cpu": "CPU", "ram": "RAM", "disk": "Disk"}
