@@ -15,7 +15,7 @@ class RAMFrame(CTk.CTkFrame):
     label = CTk.CTkLabel(self, text="RAM", text_color=DEFAULT_TEXT)
     label.grid(row=0, column=0, padx=10, pady=(10, 3), sticky="w")
     
-    self.label_percent = CTk.CTkLabel(self, text="0%", font=("Arial", 30, "bold"))
+    self.label_percent = CTk.CTkLabel(self, text="0%", font=("Arial", 30, "bold"), width=110, anchor="w")
     self.label_percent.grid(row=1, column=0, padx=10, pady=(0, 5), sticky="w")
     
     self.bar = CTk.CTkProgressBar(self, height=10, fg_color=("#d9d9d9", "#3d3d3d"))
