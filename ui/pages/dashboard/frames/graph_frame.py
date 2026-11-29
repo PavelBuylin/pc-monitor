@@ -15,6 +15,7 @@ BLUE = "#3b9ae1"
 ORANGE = "#f0a030"
 NAN = float("nan")
 
+
 class GraphFrame(CTk.CTkFrame):
   def __init__(self, master):
     super().__init__(master, fg_color=FRAME_BG, corner_radius=10)
@@ -33,7 +34,6 @@ class GraphFrame(CTk.CTkFrame):
     self.title_label.place(relx=0.5, rely=0.5, anchor="center")
 
     self.legend = CTk.CTkFrame(header, fg_color="transparent")
-    self.legend.pack(side="right")
     self.temp_text = CTk.CTkLabel(self.legend, text="", text_color=DEFAULT_TEXT, font=("", 12))
     self.temp_dash = CTk.CTkLabel(self.legend, text="━", text_color=ORANGE, font=("", 12, "bold"))
     self.load_text = CTk.CTkLabel(self.legend, text="CPU, %", text_color=DEFAULT_TEXT, font=("", 12))
@@ -70,12 +70,20 @@ class GraphFrame(CTk.CTkFrame):
   def refresh_legend(self):
     for w in (self.temp_dash, self.temp_text, self.load_dash, self.load_text):
       w.pack_forget()
+
     if self.has_temp:
+      self.title_label.place_configure(relx=0.0, anchor="w")
+      self.legend.pack(side="right")
       self.temp_text.configure(text=f"Temperature, {self._unit}")
       self.temp_text.pack(side="right", padx=(4, 0))
       self.temp_dash.pack(side="right")
       self.load_text.pack(side="right", padx=(4, 10))
       self.load_dash.pack(side="right")
+    else:
+      self.legend.pack_forget()
+      self.title_label.place_configure(relx=0.5, anchor="center")
+
+    self.title_label.lift()
 
   def update_graph(self):
     step = settings_store.interval_s()
