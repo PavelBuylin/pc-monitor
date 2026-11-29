@@ -24,7 +24,8 @@ class App(CTk.CTk):
     super().__init__(fg_color=BG)
     self.attributes("-alpha", 0.0)
     init_db()
-    
+
+    self.current_page = None
     self.data_queue, self.refresh_event = start_worker()
     theme = settings_store.get("theme")
     CTk.set_appearance_mode(theme if theme in ("Dark", "Light") else "Dark")
@@ -53,21 +54,21 @@ class App(CTk.CTk):
     self.page_history = HistoryPage(self.page_container)
     self.page_container.frames["History"] = self.page_history
     
-    self.page_settings = SettingsPage(self.page_container, on_units_change=self.redraw_units, on_theme_change=self.set_theme, on_tray_change=self.on_tray_change)
+    self.page_settings = SettingsPage(self.page_container, on_units_change=self.redraw_units, on_theme_change=self.set_theme, on_tray_change=self.on_tray_change, on_history_interval=self.reschedule_history, on_history_cleared=self.refresh_history_page, on_reset=self.apply_defaults)
     self.page_container.frames["Settings"] = self.page_settings
         
     self.grid_rowconfigure(0, weight=1)
     self.grid_columnconfigure(1, weight=1)
     
     self.sidebar.select_page("Dashboard")
-    
+
     self.update_idletasks()
     self.after(300, self.fade_in)
-    self.after(1000, self.log_history)
 
     self.tray = Tray()
     self.protocol("WM_DELETE_WINDOW", self.on_close)
     self.after(300, self.poll_tray)
+    self._history_timer = self.after(1000, self.log_history)
   
   def fade_in(self, alpha=0.0):
     alpha = min(alpha + 0.05, 1.0)
@@ -114,7 +115,23 @@ class App(CTk.CTk):
       record_sample()
     except Exception:
       pass
-    self.after(10000, self.log_history)
+
+    page = self.page_container.frames.get("History")
+    if page is not None and self.current_page == "History":
+      page.refresh()
+
+    value = settings_store.get("history_interval")
+    value = value if value in (5, 10, 30) else 10
+    self._history_timer = self.after(value * 1000, self.log_history)
+
+  def reschedule_history(self):
+    self.after_cancel(self._history_timer)
+    self._history_timer = self.after(500, self.log_history)
+
+  def refresh_history_page(self):
+    page = self.page_container.frames.get("History")
+    if page is not None:
+      page.refresh()
 
   def redraw_units(self):
     for page in self.page_container.frames.values():
@@ -149,3 +166,10 @@ class App(CTk.CTk):
   def quit_app(self):
     self.tray.stop()
     self.destroy()
+
+  def apply_defaults(self):
+    self.set_theme(settings_store.get("theme"))
+    self.on_tray_change(False)
+    self.redraw_units()
+    self.reschedule_history()
+    self.refresh_history_page()

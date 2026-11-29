@@ -34,3 +34,7 @@ class InterfaceFrame(CTk.CTkFrame):
     enabled = self.tray.get() == 1
     settings_store.set("tray", enabled)
     self.on_tray(enabled)
+
+  def reset(self):
+    self.theme.select(settings_store.get("theme"))
+    self.tray.deselect()

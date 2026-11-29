@@ -60,7 +60,6 @@ class HistoryPage(CTk.CTkFrame):
 
     self.after(500, self.refresh)
     self.after(300, self.poll_result)
-    self.after(10000, self.auto_refresh)
 
   def set_period(self, key):
     self.period = key
@@ -73,10 +72,6 @@ class HistoryPage(CTk.CTkFrame):
 
   def on_show(self):
     self.refresh()
-
-  def auto_refresh(self):
-    self.refresh()
-    self.after(10000, self.auto_refresh)
 
   def refresh(self):
     if self._loading:

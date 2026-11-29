@@ -1,12 +1,16 @@
 import customtkinter as CTk
+import platform
 
 from ui.colors import FRAME_BG, DEFAULT_TEXT, TEXT
 
 ROWS = [
   ("PC Monitor", "version 1.0"),
-  ("Build date", "27.11.2026"),
-  ("Python version", "3.12.4"),
+  ("Build date", "28.11.2026"),
+  ("Python version", platform.python_version()),
 ]
+
+OS_NAMES = {"Windows": "Windows", "Darwin": "macOS", "Linux": "Linux"}
+OS_NAME = OS_NAMES.get(platform.system(), platform.system())
 
 class AboutFrame(CTk.CTkFrame):
   def __init__(self, master):
@@ -26,6 +30,6 @@ class AboutFrame(CTk.CTkFrame):
       self.values[name] = val
 
     CTk.CTkLabel(self, text="Python · CustomTkinter · psutil", text_color=TEXT, font=("Arial", 14)) \
-      .grid(row=len(ROWS) + 1, column=0, padx=20, pady=(12, 10), sticky="w")
-    CTk.CTkLabel(self, text="Windows 11", text_color=DEFAULT_TEXT, font=("Arial", 14)) \
-      .grid(row=len(ROWS) + 1, column=1, padx=20, pady=(12, 10), sticky="e")
+      .grid(row=len(ROWS) + 1, column=0, padx=20, pady=(6, 10), sticky="w")
+    CTk.CTkLabel(self, text=OS_NAME, text_color=DEFAULT_TEXT, font=("Arial", 14)) \
+      .grid(row=len(ROWS) + 1, column=1, padx=20, pady=(6, 20), sticky="e")

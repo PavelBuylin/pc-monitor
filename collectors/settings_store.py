@@ -3,7 +3,7 @@ import os
 import platform
 from pathlib import Path
 
-DEFAULTS = {"refresh": 2, "temp_unit": "°C", "speed_unit": "MB/s", "theme": "Dark", "tray": False}
+DEFAULTS = {"refresh": 2, "temp_unit": "°C", "speed_unit": "MB/s", "theme": "Dark", "tray": False, "history_interval": 10, "history_keep": 30}
 
 def _config_dir():
   system = platform.system()
@@ -57,3 +57,12 @@ def window_title(prefix):
   else:
     span = f"last {total // 60} minutes"
   return f"{prefix}, {span}"
+
+def reset():
+  _data.clear()
+  _data.update(DEFAULTS)
+  try:
+    PATH.parent.mkdir(parents=True, exist_ok=True)
+    PATH.write_text(json.dumps(_data, indent=2), encoding="utf-8")
+  except OSError:
+    pass

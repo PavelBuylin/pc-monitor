@@ -33,3 +33,8 @@ class GeneralFrame(CTk.CTkFrame):
       autostart.set_enabled(wanted)
     except Exception:
       self.autostart.deselect() if wanted else self.autostart.select()
+
+  def reset(self):
+    self.refresh.select(f"{settings_store.get('refresh')} s")
+    autostart.set_enabled(False)
+    self.autostart.deselect()

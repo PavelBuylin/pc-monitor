@@ -11,9 +11,9 @@ from matplotlib.dates import date2num, DateFormatter
 from collectors.cpu import get_cpu_usage
 from collectors.memory import get_ram_info
 from collectors.storage import get_disk_info
+from collectors import settings_store
 
 DB_PATH = Path(__file__).resolve().parent.parent / "history.db"
-KEEP_DAYS = 30
 PERIODS = {"hour": 3600, "day": 86400, "week": 604800}
 METRICS = ("cpu", "ram", "disk")
 NAMES = {"cpu": "CPU", "ram": "RAM", "disk": "Disk"}
@@ -21,6 +21,7 @@ THRESHOLDS = {"cpu": 90, "ram": 80, "disk": 70}
 RECORDS_LIMIT = 200
 ALERTS_LIMIT = 3
 
+_last_purge = 0.0
 _active = set()
 
 def _connect():
@@ -34,11 +35,16 @@ def init_db():
                  "(ts INTEGER PRIMARY KEY, cpu REAL, ram REAL, disk REAL)")
     conn.execute("CREATE TABLE IF NOT EXISTS alerts "
                  "(id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, text TEXT)")
-    old = int(time.time()) - KEEP_DAYS * 86400
-    conn.execute("DELETE FROM samples WHERE ts < ?", (old,))
-    conn.execute("DELETE FROM alerts WHERE ts < ?", (old,))
+
+  purge()
+  conn = _connect()
+  try:
+    conn.execute("VACUUM")
+  finally:
+    conn.close()
 
 def record_sample():
+  global _last_purge
   values = {
     "cpu": get_cpu_usage(),
     "ram": get_ram_info()["percent"],
@@ -57,6 +63,10 @@ def record_sample():
           conn.execute("INSERT INTO alerts (ts, text) VALUES (?, ?)", (now, f"{NAMES[key]} {value:.0f}% > {limit}%"))
       else:
         _active.discard(key)
+
+  if time.time() - _last_purge > 3600:
+    _last_purge = time.time()
+    purge()
 
 def format_time(ts, seconds=False):
   dt = datetime.fromtimestamp(ts)
@@ -138,3 +148,41 @@ def export_pdf(path, period):
 
   with PdfPages(path) as pdf:
     pdf.savefig(fig)
+
+def keep_days():
+  value = settings_store.get("history_keep")
+  return value if value in (7, 30, 90) else 30
+
+def purge():
+  old = int(time.time()) - keep_days() * 86400
+  with closing(_connect()) as conn, conn:
+    conn.execute("DELETE FROM samples WHERE ts < ?", (old,))
+    conn.execute("DELETE FROM alerts WHERE ts < ?", (old,))
+
+def db_size():
+  total = 0
+  for suffix in ("", "-wal", "-shm"):
+    try:
+      total += Path(str(DB_PATH) + suffix).stat().st_size
+    except OSError:
+      pass
+  return total
+
+def format_size(n):
+  for unit in ("B", "KB", "MB"):
+    if n < 1024:
+      return f"{n:.0f} {unit}" if unit == "B" else f"{n:.1f} {unit}"
+    n /= 1024
+  return f"{n:.1f} GB"
+
+def clear_history():
+  _active.clear()
+  conn = _connect()
+  try:
+    conn.execute("DELETE FROM samples")
+    conn.execute("DELETE FROM alerts")
+    conn.commit()
+    conn.execute("VACUUM")
+    conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+  finally:
+    conn.close()
