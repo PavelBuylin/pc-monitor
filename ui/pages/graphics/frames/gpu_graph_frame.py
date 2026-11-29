@@ -51,7 +51,7 @@ class GPUGraphFrame(CTk.CTkFrame):
     widget.configure(bg=bg, highlightthickness=0)
     widget.pack(fill="both", expand=True, padx=10, pady=(0, 10))
 
-    self.prefix = "Load and temperature"
+    self.prefix = ""
     self._step = settings_store.interval_s()
     self._unit = units.temp_unit()
     apply_time_axis(self.ax, self.title_label, self.prefix)

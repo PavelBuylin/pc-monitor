@@ -52,11 +52,8 @@ def interval_s():
 
 def window_title(prefix):
   total = 60 * interval_s()
-  if total == 60:
-    span = "last minute"
-  else:
-    span = f"last {total // 60} minutes"
-  return f"{prefix}, {span}"
+  span = "last minute" if total == 60 else f"last {total // 60} minutes"
+  return f"{prefix}, {span}" if prefix else span.capitalize()
 
 def reset():
   _data.clear()
