@@ -50,3 +50,4 @@ class DashboardPage(CTk.CTkFrame):
 
   def redraw_units(self):
     self.network_gpu_frame.redraw()
+    self.graph_frame.redraw()

@@ -47,6 +47,22 @@ def get_adapter_info_windows(name):
     return "Ethernet"
   return "Other"
 
+# linux
+def is_connected_linux(name):
+  try:
+    with open(f"/sys/class/net/{name}/carrier") as f:
+      return f.read().strip() == "1"
+  except OSError:
+    return False
+
+def get_adapter_kind_linux(name):
+  base = f"/sys/class/net/{name}"
+  if os.path.isdir(f"{base}/wireless"):
+    return "Wi-Fi"
+  if os.path.exists(f"{base}/device"):
+    return "Ethernet"
+  return "Other"
+
 # macos
 def _connections_macos(limit=50):
   try:
@@ -101,12 +117,19 @@ def is_connected_macos(name):
   return "status: active" in out
 
 def get_adapter_info(name):
-  if platform.system() == "Windows":
+  system = platform.system()
+
+  if system == "Windows":
     return get_adapter_info_windows(name)
-  if platform.system() == "Darwin":
+
+  if system == "Darwin":
     if not is_connected_macos(name):
       return None
     return get_adapter_kind_macos(name)
+
+  if not is_connected_linux(name):
+    return None
+  return get_adapter_kind_linux(name)
 
 def get_active_adapter():
   ip = get_local_ip()

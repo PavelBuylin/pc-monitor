@@ -11,7 +11,7 @@ class PowerFrame(CTk.CTkFrame):
     label = CTk.CTkLabel(self, text="Power", text_color=DEFAULT_TEXT)
     label.grid(row=0, column=0, padx=10, pady=(10, 3), sticky="w")
 
-    self.label_value = CTk.CTkLabel(self, text="—", font=("Arial", 30, "bold"))
+    self.label_value = CTk.CTkLabel(self, text="—", font=("Arial", 30, "bold"), width=150, anchor="w")
     self.label_value.grid(row=1, column=0, padx=10, pady=(0, 5), sticky="w")
 
     self.info = CTk.CTkLabel(self, text="Limit —", text_color=DEFAULT_TEXT, font=("Arial", 11))
